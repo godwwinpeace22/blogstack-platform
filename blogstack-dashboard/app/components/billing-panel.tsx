@@ -104,7 +104,7 @@ export function BillingPanel() {
                 : data.internalAccess
                   ? "Internal demo workspace"
                   : data.beta
-                    ? "Founding beta"
+                    ? "Free access"
                     : "Your subscription"
             }
           >
@@ -114,7 +114,7 @@ export function BillingPanel() {
                   {data.selfHosted
                     ? "Your infrastructure · no BlogStax subscription"
                     : data.beta
-                      ? "Free while the founding beta runs"
+                      ? "Free until paid plans open"
                       : CATALOG[data.plan].name +
                         " · " +
                         data.status.replace("_", " ")}
@@ -126,10 +126,10 @@ export function BillingPanel() {
                       ? "No expiry. This internal workspace is not billed. Plan allowances still apply."
                       : data.beta
                         ? data.betaEndsAt
-                          ? "The beta ends on " +
+                          ? "Free access ends on " +
                             date(data.betaEndsAt) +
                             ". Choose a plan before then to keep publishing. Nothing is charged automatically."
-                          : "No trial deadline and no card. We’ll email you at least 30 days before the beta ends, and nothing is charged automatically."
+                          : "No trial deadline and no card. We’ll email you at least 30 days before that changes, and nothing is charged automatically."
                         : data.paidThrough
                           ? "Paid access until " + date(data.paidThrough)
                           : data.trialEndsAt
@@ -213,7 +213,7 @@ export function BillingPanel() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-xl font-semibold">
                   {data.beta && !data.configured
-                    ? "Prices after the beta"
+                    ? "Future prices"
                     : "Choose your plan"}
                 </h2>
                 <div className="flex rounded-lg border p-1">
@@ -236,7 +236,7 @@ export function BillingPanel() {
               {!data.configured ? (
                 <p role="status" className="rounded border p-3 text-sm">
                   {data.beta
-                    ? "There is nothing to buy yet. These are the prices you can choose from when the beta ends."
+                    ? "There is nothing to buy yet. You’ll choose from these prices when paid plans open."
                     : "Purchases are not available yet. Your trial and content are unchanged."}
                 </p>
               ) : null}
@@ -295,7 +295,7 @@ export function BillingPanel() {
                           : data.hasSubscription
                             ? "Change plan"
                             : data.beta && !data.configured
-                              ? "Available after the beta"
+                              ? "Not open yet"
                               : "Subscribe"}
                       </Button>
                     </Panel>

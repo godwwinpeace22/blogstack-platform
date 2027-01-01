@@ -29,7 +29,7 @@ await client.posts.update(projectId, postId, {
 });
 ```
 
-Create scoped keys in Project → API keys. The plaintext is shown once. Keys are project-bound and inherit the creator's current project permissions. Never include a key in browser code, public environment variables or a repository.
+Create a key on your blog's **API keys** page and choose whether it can read, write drafts, or also publish. Publishing, scheduling, unpublishing and deleting need the `posts:publish` permission. The plaintext is shown once. Keys are project-bound and inherit the creator's current project permissions. Never include a key in browser code, public environment variables or a repository.
 
 ## React Query hooks
 
@@ -46,4 +46,4 @@ The hosted dashboard implements this lifecycle in AccountProvider.
 
 client.seo, client.links, client.analytics, client.agents and client.billing expose the launch interfaces. Billing and proposal acceptance require a person in an authenticated session.
 
-Python/PHP SDKs and framework-specific adapters are not included in this release. For complete pages to copy, follow the guide for [Astro](https://blogstax.dev/blog/add-a-blog-to-astro), [SvelteKit](https://blogstax.dev/blog/add-a-blog-to-sveltekit), [Nuxt](https://blogstax.dev/blog/add-a-blog-to-nuxt), [React Router](https://blogstax.dev/blog/add-a-blog-to-react-router) or [PHP](https://blogstax.dev/blog/add-a-blog-to-php).
+There is no separate Python or PHP SDK. For complete pages to copy, follow the guide for [Astro](https://blogstax.dev/blog/add-a-blog-to-astro), [SvelteKit](https://blogstax.dev/blog/add-a-blog-to-sveltekit), [Nuxt](https://blogstax.dev/blog/add-a-blog-to-nuxt), [React Router](https://blogstax.dev/blog/add-a-blog-to-react-router) or [PHP](https://blogstax.dev/blog/add-a-blog-to-php).

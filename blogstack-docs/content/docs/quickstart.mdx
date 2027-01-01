@@ -1,34 +1,55 @@
 ---
-title: Next.js quickstart
-description: Add a blog to an existing Next.js website with one command.
+title: Quickstart
+description: Add a blog to an existing website with one command.
 ---
 
-You need Next.js 15 or newer with the App Router. TypeScript and JavaScript projects both work, with or without Tailwind CSS. For Astro, SvelteKit, Nuxt, React Router or PHP, follow a [guide](https://blogstax.dev/blog). For anything else, use the [JavaScript SDK](/docs/sdk).
+The command works with these websites:
+
+| Website | Version | Guide with every file |
+|---|---|---|
+| Next.js, App Router | 15 or newer | [Next.js](https://blogstax.dev/blog/add-a-blog-to-nextjs) |
+| Astro | 5 or newer | [Astro](https://blogstax.dev/blog/add-a-blog-to-astro) |
+| SvelteKit | 2 or newer | [SvelteKit](https://blogstax.dev/blog/add-a-blog-to-sveltekit) |
+| Nuxt | 3 or newer | [Nuxt](https://blogstax.dev/blog/add-a-blog-to-nuxt) |
+| React Router, framework mode | 7 or newer | [React Router](https://blogstax.dev/blog/add-a-blog-to-react-router) |
+| PHP without a framework | 8 or newer | [PHP](https://blogstax.dev/blog/add-a-blog-to-php) |
+
+For anything else, build the pages with the [JSON API](/docs/api-reference) or the [JavaScript SDK](/docs/sdk).
 
 ## 1. Create a blog
 
 [Sign up](https://app.blogstax.dev/register), verify your email, and create a blog. In the blog's **Settings**, set the website blog URL to the address readers will visit, such as `https://example.com/blog`.
 
-BlogStax Cloud is free during the founding beta, without a card.
+BlogStax Cloud is free until paid plans open, without a card.
 
 ## 2. Run the install command
 
-Copy the command from your blog's settings and run it in your website's folder. It looks like this:
+Copy the command from your blog's page in the dashboard and run it in your website's folder. It looks like this:
 
 ```sh
-npx --yes https://registry.blogstax.dev/downloads/blogstax-0.1.0.tgz add --project your-blog --site https://example.com
+npx --yes https://registry.blogstax.dev/downloads/blogstax-0.2.0.tgz add --project your-blog --site https://example.com
 ```
 
-It adds one folder, `app/blog`, and two packages: `@blogstack/sdk` and `@blogstack/ui`. It stops without changing anything if that folder already exists. Add `--dry-run` to see the file list first.
+It finds your framework, adds the blog's files, and prints anything that is left to do. It stops without changing anything if the blog's files already exist. Add `--dry-run` to see the file list first.
 
 | Option | Use it when |
 |---|---|
 | `--path news` | The blog lives somewhere other than `/blog` |
-| `--app-dir "app/(site)"` | Your root layout is inside a route group |
+| `--app-dir "app/(site)"` | Next.js: your root layout is inside a route group |
+| `--app-dir web` | PHP: your public files are in another folder |
 | `--api https://…` | You [self-host](/docs/self-hosting) BlogStax |
-| `--skip-install` | You want to add the packages yourself |
+| `--skip-install` | Next.js: you want to add the two packages yourself |
 
-## 3. Publish a post
+## 3. Do what it prints
+
+Most sites need one small step:
+
+- **Astro** needs the adapter for your host, because blog pages load posts on request. Put your header and footer in `src/layouts/BlogLayout.astro`.
+- **React Router** needs four lines in `app/routes.ts`.
+- **PHP** needs your header and footer in `blog/index.php`.
+- **Next.js, SvelteKit and Nuxt** use your site's layout as it is.
+
+## 4. Publish a post
 
 Start your site, write a post in BlogStax, and publish it. It appears at `/blog` within about a minute, without a deploy.
 
@@ -36,15 +57,15 @@ Then link to the blog from your menu, and add `https://example.com/blog/sitemap.
 
 ## Match your design
 
-The blog already uses your site's font and text color, on light and dark pages. Change the heading font, corners and link color at the top of `app/blog/blogstax.css`. Those styles only apply inside the blog.
+The blog already uses your site's font and text color. Everything else is in one stylesheet: `blogstax.css` on Next.js, and `blog.css` on the others. Its styles only apply inside the blog.
 
-For a different layout, pass `layout="grid"` or `layout="list"` in `app/blog/_blogstax/listing.tsx`. To rebuild a component completely, [copy its source](/docs/components) into your project.
+On Next.js you also get search, tags, pagination and three layouts. Pass `layout="grid"` or `layout="list"` in `app/blog/_blogstax/listing.tsx`. To rebuild a component completely, [copy its source](/docs/components) into your project.
 
 ## Rendering and navigation
 
-Article text, search metadata and structured data are in the page's HTML. Pages load on request, and each BlogStax response is reused for 60 seconds. Change `REFRESH_SECONDS` in `app/blog/_blogstax/client.ts` to adjust that.
+Article text and search metadata are in the page's HTML on every framework. Pages load on request, and may be reused for 60 seconds.
 
-If BlogStax can't be reached, your website still builds and the rest of it keeps working.
+On Next.js, change `REFRESH_SECONDS` in `app/blog/_blogstax/client.ts` to adjust that. On the others, change the `s-maxage` value in the page files. Your host's CDN must support it.
 
 New Next.js projects turn on Cache Components, and the installer adjusts for it. In that mode a missing article shows your not-found page and tells search engines not to index it, but the response code is 200. If you turn Cache Components on or off later, delete `app/blog` and run the command again.
 
@@ -54,4 +75,4 @@ Use **Members** to invite a client or teammate to one blog. They don't need a pl
 
 ## Remove the blog
 
-Delete `app/blog`, then uninstall `@blogstack/sdk` and `@blogstack/ui`.
+Delete the files the command listed. On Next.js, uninstall `@blogstack/sdk` and `@blogstack/ui` too.

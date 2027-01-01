@@ -1,0 +1,35 @@
+---
+import { DOCS_URL } from "../lib/site";
+---
+<section class="m-section" id="mcp" aria-labelledby="mcp-title">
+  <div class="m-split">
+    <div>
+      <h2 class="m-title" id="mcp-title">Write from the AI tool <em>you already use.</em></h2>
+      <p class="m-copy">Connect Claude Code, Codex, Cursor, or any tool that supports MCP. Ask it to draft a post, tidy an old one, or find articles without a search description.</p>
+      <p class="m-copy">You choose whether it may publish. With a drafts-only key, nothing it does changes what readers see.</p>
+      <div class="m-actions"><a class="m-link" href={DOCS_URL + "/docs/mcp"}>Connect your AI tool</a></div>
+    </div>
+    <figure class="m-shell">
+      <div class="m-panel chat">
+        <p class="you">Read my last three posts, then draft one about opening on Sundays.</p>
+        <ul>
+          <li>Read 3 articles</li>
+          <li>Saved “We’re now open on Sundays” as a private draft</li>
+          <li>Checked it for search: add a description</li>
+        </ul>
+        <p>The draft is ready in BlogStax. I kept it short, like your others. Would you like me to add the search description?</p>
+      </div>
+      <figcaption class="m-small">Example conversation</figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .chat { padding: 30px; display: grid; gap: 22px; }
+  .chat p { font-size: .95rem; line-height: 1.7; }
+  .chat .you { justify-self: end; max-width: 34ch; padding: 14px 18px; border-radius: 14px 14px 4px 14px; background: var(--surface-2); }
+  .chat ul { list-style: none; display: grid; gap: 10px; }
+  .chat li { font-size: .86rem; color: var(--text-muted); padding-left: 24px; position: relative; }
+  .chat li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); }
+  figcaption { padding: 12px 10px 6px; }
+  @media (max-width: 480px) { .chat { padding: 22px; } }
+</style>

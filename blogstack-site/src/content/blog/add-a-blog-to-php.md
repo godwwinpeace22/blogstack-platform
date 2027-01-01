@@ -1,6 +1,6 @@
 ---
 title: "How to add a blog to a PHP website without WordPress"
-description: "Two files add a blog to an existing PHP site. No database, no plugins, and nothing extra to update."
+description: "Add a blog to an existing PHP site with three small files. No database, no plugins, and nothing extra to update."
 pubDate: 2027-01-01
 author: "BlogStax"
 tags: ["guide"]
@@ -8,11 +8,11 @@ tags: ["guide"]
 
 Plenty of client sites are a few PHP files on ordinary shared hosting. Adding a blog usually means installing WordPress in a subfolder, with its own database, theme, plugins, and updates.
 
-This guide uses two small files instead. Your client writes in BlogStax, and your server fetches the posts and prints them inside your own header and footer.
+This guide uses three small files instead. Your client writes in BlogStax, and your server fetches the posts and prints them inside your own header and footer.
 
 ## Before you start
 
-You need a BlogStax account, which is free during the founding beta and doesn’t need a card.
+You need a BlogStax account. It’s free, and you don’t need a card.
 
 1. [Sign up](https://app.blogstax.dev/register) and create a blog. Note its **slug**.
 2. In the blog’s settings, set the website blog URL to `https://example.com/blog`, using your own domain.
@@ -21,6 +21,18 @@ You need a BlogStax account, which is free during the founding beta and doesn’
 Published posts are public, so the code below doesn’t need an API key.
 
 You need PHP 8 with the cURL extension, which most hosts include. Tested with PHP 8.3 on Apache.
+
+## The quick way
+
+Run this in your website’s folder. Your dashboard has the same command with your details filled in.
+
+```sh
+npx --yes https://registry.blogstax.dev/downloads/blogstax-0.2.0.tgz add --project your-blog --site https://example.com
+```
+
+It adds the files below, never replaces one of yours, and tells you what’s left to do. The command needs Node.js on your computer, but your server doesn’t. Upload the `blog` folder when it’s done.
+
+Would you rather do it by hand, or see what it adds? Here’s every file.
 
 ## 1. Send blog addresses to one file
 
@@ -92,6 +104,7 @@ $description = $post ? ($post['seoDescription'] ?: $post['excerpt']) : '';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($title) ?></title>
+  <link rel="stylesheet" href="/blog/blog.css">
   <?php if ($post): ?>
   <meta name="description" content="<?= e($description) ?>">
   <link rel="canonical" href="<?= e($post['canonicalUrl']) ?>">
@@ -103,17 +116,18 @@ $description = $post ? ($post['seoDescription'] ?: $post['excerpt']) : '';
   <?php endif ?>
 </head>
 <body>
-  <main>
+  <!-- Your site's header goes here -->
+  <main class="blog">
   <?php if ($post): ?>
     <h1><?= e($post['title']) ?></h1>
-    <p><?= e($post['author']['name']) ?>, <?= gmdate('j F Y', $post['publishedAt']) ?></p>
+    <p class="date"><?= e($post['author']['name']) ?>, <?= gmdate('j F Y', $post['publishedAt']) ?></p>
     <?= $post['renderedHtml'] ?>
   <?php elseif ($data): ?>
     <h1>Blog</h1>
     <?php foreach ($data['data'] as $item): ?>
     <article>
       <h2><a href="/blog/<?= e($item['slug']) ?>"><?= e($item['title']) ?></a></h2>
-      <p><?= gmdate('j F Y', $item['publishedAt']) ?></p>
+      <p class="date"><?= gmdate('j F Y', $item['publishedAt']) ?></p>
       <p><?= e($item['excerpt']) ?></p>
     </article>
     <?php endforeach ?>
@@ -122,13 +136,84 @@ $description = $post ? ($post['seoDescription'] ?: $post['excerpt']) : '';
     <p><a href="/blog/">Go to the blog</a></p>
   <?php endif ?>
   </main>
+  <!-- Your site's footer goes here -->
 </body>
 </html>
 ```
 
-Replace the top and bottom of the page with your site’s own header and footer files. Keep the tags inside `<head>`.
+Put your site’s header and footer files where the comments are. Keep the tags inside `<head>`.
 
 BlogStax cleans the article HTML before it’s published, which is why `renderedHtml` is the only value printed without `e()`.
+
+Create `blog/blog.css`:
+
+```css
+.blog {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  line-height: 1.7;
+}
+.blog h1,
+.blog h2,
+.blog h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.blog h1 {
+  margin: 0 0 1rem;
+  font-size: 2.25em;
+  font-weight: 700;
+}
+.blog h2,
+.blog h3 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+.blog h3 {
+  font-size: 1.2em;
+}
+.blog p,
+.blog ul,
+.blog ol,
+.blog pre,
+.blog figure,
+.blog blockquote {
+  margin: 0 0 1.25rem;
+}
+.blog ul,
+.blog ol {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+.blog ol {
+  list-style: decimal;
+}
+.blog p a,
+.blog li a {
+  text-decoration: underline;
+}
+.blog .date {
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+.blog img {
+  max-width: 100%;
+  height: auto;
+}
+.blog pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+.blog blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid;
+}
+```
+
+Change it as you like. Your site’s own fonts and colors still apply.
 
 ## 3. Check it
 

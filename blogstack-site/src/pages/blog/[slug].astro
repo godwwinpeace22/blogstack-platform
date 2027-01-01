@@ -20,13 +20,12 @@ function formatDate(date: Date) {
 }
 ---
 
-<Layout title={`${post.data.title} — BlogStax Blog`} description={post.data.description}>
+<Layout title={`${post.data.title} | BlogStax`} description={post.data.description}>
   <Navbar/>
 
   <main id="main-content" class="page-main">
     <article class="post-page">
       <header class="post-header">
-        <p class="eyebrow">// Article</p>
         <div class="post-meta">
           <time datetime={post.data.pubDate.toISOString()}>
             {formatDate(post.data.pubDate)}
@@ -78,7 +77,7 @@ function formatDate(date: Date) {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: var(--mono);
+    font-family: var(--sans);
     font-size: 14px;
     color: var(--text);
     text-decoration: none;
@@ -171,10 +170,8 @@ function formatDate(date: Date) {
   }
 
   .eyebrow {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-family: var(--sans);
+    font-size: 13px;
     color: var(--accent);
     margin-bottom: 14px;
   }
@@ -187,16 +184,14 @@ function formatDate(date: Date) {
   }
 
   .post-meta time {
-    font-size: 11px;
+    font-size: 13px;
     color: var(--text-muted);
-    font-family: var(--mono);
+    font-family: var(--sans);
   }
 
   .post-tag {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: var(--sans);
+    font-size: 12px;
     padding: 3px 8px;
     border-radius: 999px;
     background: var(--accent-subtle);
@@ -205,10 +200,10 @@ function formatDate(date: Date) {
   }
 
   .post-header h1 {
-    font-family: var(--serif);
-    font-size: clamp(44px, 7vw, 76px);
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-family: var(--sans);
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
     line-height: 1.03;
     margin-bottom: 0.9rem;
   }
@@ -221,17 +216,17 @@ function formatDate(date: Date) {
   }
 
   .post-author {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
-    font-family: var(--mono);
+    font-family: var(--sans);
   }
 
   /* Prose styles */
   .post-content :global(h2) {
-    font-family: var(--serif);
-    font-size: 38px;
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-family: var(--sans);
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
     margin-top: 2.8rem;
     margin-bottom: 0.7rem;
   }
@@ -281,13 +276,13 @@ function formatDate(date: Date) {
     padding: 1.25rem 1.5rem;
     overflow-x: auto;
     margin: 1.5rem 0;
-    font-family: var(--font-mono);
+    font-family: var(--code);
     font-size: 0.875rem;
     line-height: 1.7;
   }
 
   .post-content :global(code) {
-    font-family: var(--mono);
+    font-family: var(--code);
     font-size: 0.875em;
   }
 
@@ -319,10 +314,8 @@ function formatDate(date: Date) {
     align-items: center;
     gap: 0.5rem;
     margin-top: 3rem;
-    font-size: 12px;
-    font-family: var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 13px;
+    font-family: var(--sans);
     color: var(--accent);
     transition: all 0.15s;
   }
@@ -343,8 +336,8 @@ function formatDate(date: Date) {
 
   .footer-copy {
     color: var(--text-dim);
-    font-family: var(--mono);
-    font-size: 12px;
+    font-family: var(--sans);
+    font-size: 13px;
   }
 
   @media (max-width: 760px) {

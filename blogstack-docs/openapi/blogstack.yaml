@@ -188,7 +188,7 @@ paths:
       operationId: createProject
       summary: Create a project
       description: Creates a blog in the selected billing account. Site allows one blog and Agency ten. Blogs
-        created during the founding beta do not expire while it runs.
+        created during free access do not expire while it lasts.
       tags:
         - projects
       requestBody:
@@ -941,6 +941,7 @@ paths:
                       - projects:read
                       - posts:read
                       - posts:write
+                      - posts:publish
                       - media:read
                       - media:write
                       - tags:read

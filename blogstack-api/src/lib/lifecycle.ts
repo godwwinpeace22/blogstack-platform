@@ -118,7 +118,7 @@ export async function runLifecycle(
         env,
         a,
         "beta_ending",
-        "The BlogStax founding beta ends on " + ends,
+        "Free access to BlogStax ends on " + ends,
         "Your blog stays free until " +
           ends +
           ". Choose a plan before then to keep publishing. There is no automatic charge, and you can export your content at any time.",
@@ -128,7 +128,7 @@ export async function runLifecycle(
           env,
           a,
           "beta_final_week",
-          "One week left of the BlogStax founding beta",
+          "One week left of free BlogStax access",
           "Free access ends on " +
             ends +
             ". Choose a plan to keep publishing, or export your content. There is no automatic charge.",

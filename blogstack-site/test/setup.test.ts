@@ -13,7 +13,15 @@ test("setup prompt contains public configuration, safe installation and verifica
   expect(prompt).not.toContain("#fragment");
   expect(prompt).toContain("Never request");
   expect(prompt).toContain("Do not create external accounts");
-  expect(prompt).toContain("App Router");
+  for (const name of [
+    "Next.js",
+    "Astro",
+    "SvelteKit",
+    "Nuxt",
+    "React Router",
+    "PHP",
+  ])
+    expect(prompt).toContain(name);
 });
 
 test("the setup prompt uses a supplied publishing origin for cloud and local installations", () => {

@@ -8,7 +8,7 @@ const summary={solo:"For one business website.",studio:"For agencies and freelan
  {plans.map(([id,plan])=><article class:list={["plan-card",{featured:id==="studio"}]}>
   <p class="plan-name">{plan.name}</p>
   <p class="plan-for">{summary[id]}</p>
-  <h2 class="price">{"$"+plan.monthly}<span>/month after the beta</span></h2>
+  <h2 class="price">{"$"+plan.monthly}<span>/month when paid plans open</span></h2>
   <p class="annual">or {"$"+plan.annual}/year · save two months</p>
   <ul>
    <li>{plan.maxProjects===1?"1 blog":plan.maxProjects+" client blogs"}</li>

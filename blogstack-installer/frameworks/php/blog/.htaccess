@@ -1,0 +1,2 @@
+DirectoryIndex index.php
+FallbackResource /blog/index.php

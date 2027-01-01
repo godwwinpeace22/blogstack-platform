@@ -12,13 +12,25 @@ This guide adds a `/blog` whose posts come from BlogStax.
 
 ## Before you start
 
-You need a BlogStax account, which is free during the founding beta and doesn’t need a card.
+You need a BlogStax account. It’s free, and you don’t need a card.
 
 1. [Sign up](https://app.blogstax.dev/register) and create a blog. Note its **slug**.
 2. In the blog’s settings, set the website blog URL to `https://example.com/blog`, using your own domain.
 3. Publish one post, so you have something to look at.
 
 Published posts are public, so the code below doesn’t need an API key.
+
+## The quick way
+
+Run this in your website’s folder. Your dashboard has the same command with your details filled in.
+
+```sh
+npx --yes https://registry.blogstax.dev/downloads/blogstax-0.2.0.tgz add --project your-blog --site https://example.com
+```
+
+It adds the files below, never replaces one of yours, and tells you what’s left to do. You add the routes from step 2 yourself.
+
+Would you rather do it by hand, or see what it adds? Here’s every file.
 
 Tested with React Router 8 in framework mode, with server rendering on.
 
@@ -64,7 +76,7 @@ The `.server` in the file name keeps it out of the browser.
 
 ## 2. Add the routes
 
-Add three lines to `app/routes.ts`, beside your existing routes:
+Add these lines to `app/routes.ts`, beside your existing routes:
 
 ```ts
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
@@ -73,6 +85,7 @@ export default [
   index("routes/home.tsx"),
   route("blog", "routes/blog.tsx"),
   route("blog/sitemap.xml", "routes/blog-sitemap.ts"),
+  route("blog/feed.xml", "routes/blog-feed.ts"),
   route("blog/:slug", "routes/blog-post.tsx"),
 ] satisfies RouteConfig;
 ```
@@ -85,6 +98,7 @@ Create `app/routes/blog.tsx`:
 import { Link } from "react-router";
 import type { Route } from "./+types/blog";
 import { listPosts } from "../blog.server";
+import "../blog.css";
 
 export async function loader() {
   const posts = await listPosts();
@@ -115,18 +129,18 @@ const date = (seconds: number) =>
 
 export default function Blog({ loaderData }: Route.ComponentProps) {
   return (
-    <main>
+    <div className="blog">
       <h1>Blog</h1>
       {loaderData.map((post) => (
         <article key={post.slug}>
           <h2>
             <Link to={"/blog/" + post.slug}>{post.title}</Link>
           </h2>
-          <p>{date(post.publishedAt)}</p>
+          <p className="date">{date(post.publishedAt)}</p>
           <p>{post.excerpt}</p>
         </article>
       ))}
-    </main>
+    </div>
   );
 }
 ```
@@ -138,6 +152,7 @@ Create `app/routes/blog-post.tsx`:
 ```tsx
 import type { Route } from "./+types/blog-post";
 import { getPost } from "../blog.server";
+import "../blog.css";
 
 export const loader = ({ params }: Route.LoaderArgs) => getPost(params.slug);
 
@@ -165,16 +180,86 @@ export function meta({ loaderData: post }: Route.MetaArgs) {
 
 export default function BlogPost({ loaderData: post }: Route.ComponentProps) {
   return (
-    <main>
+    <div className="blog">
       <h1>{post.title}</h1>
-      <p>{post.author.name}</p>
+      <p className="date">{post.author.name}</p>
       <div dangerouslySetInnerHTML={{ __html: post.renderedHtml }} />
-    </main>
+    </div>
   );
 }
 ```
 
 BlogStax cleans the article HTML before it’s published, so it’s safe to insert here.
+
+Create `app/blog.css`:
+
+```css
+.blog {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  line-height: 1.7;
+}
+.blog h1,
+.blog h2,
+.blog h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.blog h1 {
+  margin: 0 0 1rem;
+  font-size: 2.25em;
+  font-weight: 700;
+}
+.blog h2,
+.blog h3 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+.blog h3 {
+  font-size: 1.2em;
+}
+.blog p,
+.blog ul,
+.blog ol,
+.blog pre,
+.blog figure,
+.blog blockquote {
+  margin: 0 0 1.25rem;
+}
+.blog ul,
+.blog ol {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+.blog ol {
+  list-style: decimal;
+}
+.blog p a,
+.blog li a {
+  text-decoration: underline;
+}
+.blog .date {
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+.blog img {
+  max-width: 100%;
+  height: auto;
+}
+.blog pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+.blog blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid;
+}
+```
+
+Change it as you like. Your site’s own fonts and colors still apply.
 
 ## 5. Add the sitemap
 
@@ -191,7 +276,20 @@ export async function loader() {
 }
 ```
 
-Add its address to your robots file. For RSS, add one more route that loads `/feed.xml`.
+Create `app/routes/blog-feed.ts` for RSS:
+
+```ts
+import { load } from "../blog.server";
+
+export async function loader() {
+  const response = await load("/feed.xml");
+  return new Response(await response.text(), {
+    headers: { "Content-Type": "application/xml" },
+  });
+}
+```
+
+Add the sitemap’s address to your robots file.
 
 ## How fresh are the posts?
 

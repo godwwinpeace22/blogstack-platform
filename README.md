@@ -2,7 +2,7 @@
 
 Open-source blog publishing for personal websites, company publications and agencies. A focused editor, private drafts, native website components, SEO checks, link health, optional reader analytics and reviewable AI suggestions.
 
-The **complete platform is MIT-licensed**: dashboard, publishing API, media service, link scanner, analytics, AI runtime, operations worker, SDK, editor and React components. [View the source](https://github.com/godwwinpeace22/blogstack-platform) or use [BlogStax Cloud](https://blogstax.dev) for managed hosting, free during the founding beta.
+The **complete platform is MIT-licensed**: dashboard, publishing API, media service, link scanner, analytics, AI runtime, operations worker, SDK, editor and React components. [View the source](https://github.com/godwwinpeace22/blogstack-platform) or use [BlogStax Cloud](https://blogstax.dev) for managed hosting, free until paid plans open.
 
 ## Host it yourself
 
@@ -45,13 +45,13 @@ Open `http://localhost:8787`. Local email links appear in the process console; u
 
 ## Build your blog frontend
 
-The public JavaScript SDK is framework independent. The complete reference uses Next.js App Router with server-rendered articles, metadata, structured data, sitemap and RSS. Editable React components and the BlockNote editor are included.
+The public JavaScript SDK is framework independent. One command adds server-rendered articles, metadata, a sitemap and RSS to Next.js, Astro, SvelteKit, Nuxt, React Router and PHP websites. Editable React components and the BlockNote editor are included.
 
 See [examples/nextjs](examples/nextjs), the [quickstart](https://docs.blogstax.dev/docs/quickstart) and the [AI-assisted setup guide](https://docs.blogstax.dev/docs/ai-setup). Use your installed API URL when self-hosting.
 
 ## Managed hosting
 
-BlogStax Cloud runs the platform for you, including infrastructure, transactional email, operations and provider integration. It is free during the founding beta. Afterwards, Site is $29/month for one blog and Agency is $99/month for up to ten client blogs, with annual options. See the [pricing page](https://blogstax.dev/pricing) for managed allowances.
+BlogStax Cloud runs the platform for you, including infrastructure, transactional email, operations and provider integration. It is free until paid plans open. After that, Site is $29/month for one blog and Agency is $99/month for up to ten client blogs, with annual options. See the [pricing page](https://blogstax.dev/pricing) for managed allowances.
 
 Self-hosted accounts have no trial or subscription expiry. Operators configure their own safety budgets, and authorization, upload validation and human review for AI edits remain enforced.
 

@@ -18,7 +18,7 @@ You have a finished Next.js site, and now it needs a blog at `/blog`. The code i
 
 ## Before you start
 
-You need a BlogStax account, which is free during the founding beta and doesn’t need a card.
+You need a BlogStax account. It’s free, and you don’t need a card.
 
 1. [Sign up](https://app.blogstax.dev/register) and create a blog. Note its **slug**.
 2. In the blog’s settings, set the website blog URL to `https://example.com/blog`, using your own domain.
@@ -33,7 +33,7 @@ You also need Next.js 15 or newer with the App Router.
 Copy the command from your blog’s page in the dashboard and run it in your website’s folder. It looks like this:
 
 ```sh
-npx --yes https://registry.blogstax.dev/downloads/blogstax-0.1.0.tgz add --project your-blog --site https://example.com
+npx --yes https://registry.blogstax.dev/downloads/blogstax-0.2.0.tgz add --project your-blog --site https://example.com
 ```
 
 Add `--dry-run` first if you’d like to see the file list without changing anything.

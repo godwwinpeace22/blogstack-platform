@@ -1,0 +1,68 @@
+---
+title: Write from your AI tool (MCP)
+description: Connect Claude Code, Codex, Cursor or another MCP client to a BlogStax blog.
+---
+
+BlogStax has an MCP server, so the AI tool you already use can read, draft and edit articles in your blog. It doesn't use your BlogStax AI credits.
+
+## Connect
+
+1. Open your blog's **API keys** page and create a key. Choose **Write drafts** unless the tool should also publish.
+2. Pick your tool below the key and copy the setup. It looks like this.
+
+**Claude Code**
+
+```sh
+claude mcp add --transport http blogstax https://app.blogstax.dev/mcp --header "Authorization: Bearer YOUR_KEY"
+```
+
+**Codex**
+
+```sh
+export BLOGSTAX_KEY=YOUR_KEY
+codex mcp add blogstax --url https://app.blogstax.dev/mcp --bearer-token-env-var BLOGSTAX_KEY
+```
+
+**Cursor**, in `~/.cursor/mcp.json`
+
+```json
+{
+  "mcpServers": {
+    "blogstax": {
+      "url": "https://app.blogstax.dev/mcp",
+      "headers": { "Authorization": "Bearer YOUR_KEY" }
+    }
+  }
+}
+```
+
+For any other tool, add a remote **Streamable HTTP** server with that address and header. If you self-host BlogStax, use your own dashboard address followed by `/mcp`.
+
+Tools that only connect by signing in, such as the Claude and ChatGPT websites, can't use a key and aren't supported yet.
+
+## Try it
+
+- "Read my last three articles, then draft one about choosing a web host in the same style."
+- "Find articles without a search description and suggest one for each."
+- "Shorten the introduction of the draft about domains."
+
+## What it can do
+
+| Tool | Write drafts | Write and publish | Read only |
+|---|---|---|---|
+| `get_blog`, `list_articles`, `get_article`, `list_tags`, `check_article` | Yes | Yes | Yes |
+| `create_draft`, `update_draft`, `create_tag`, `add_image` | Yes | Yes | No |
+| `publish_article`, `schedule_article`, `unpublish_article` | No | Yes | No |
+
+Articles are read and written as Markdown. The editor has no tables, so table rows become lines of text.
+
+## Keeping control
+
+- A key works for one blog, and never does more than the person who created it can.
+- With **Write drafts**, nothing the tool does can change what readers see. BlogStax checks this on the server. The tool also can't edit an article that is already scheduled.
+- Editing a published article saves a private draft. Readers keep seeing the published version until someone publishes the changes.
+- If someone else edited the article first, the update is refused instead of overwriting their work.
+- There is no tool for deleting articles.
+- A key is like a password. Don't put it in a repository, and revoke it on the **API keys** page when you stop using it.
+
+Check facts before you publish. AI tools can be confidently wrong.

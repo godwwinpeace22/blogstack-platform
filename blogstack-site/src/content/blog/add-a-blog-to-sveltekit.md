@@ -6,17 +6,29 @@ author: "BlogStax"
 tags: ["guide"]
 ---
 
-SvelteKit gives you everything a blog needs except a place for your client to write. This guide adds a `/blog` whose posts come from BlogStax, rendered on the server in your own components.
+SvelteKit gives you everything a blog needs except a place for your client to write. This guide adds a `/blog` whose posts come from BlogStax, rendered on the server inside your own layout.
 
 ## Before you start
 
-You need a BlogStax account, which is free during the founding beta and doesn’t need a card.
+You need a BlogStax account. It’s free, and you don’t need a card.
 
 1. [Sign up](https://app.blogstax.dev/register) and create a blog. Note its **slug**.
 2. In the blog’s settings, set the website blog URL to `https://example.com/blog`, using your own domain.
 3. Publish one post, so you have something to look at.
 
 Published posts are public, so the code below doesn’t need an API key.
+
+## The quick way
+
+Run this in your website’s folder. Your dashboard has the same command with your details filled in.
+
+```sh
+npx --yes https://registry.blogstax.dev/downloads/blogstax-0.2.0.tgz add --project your-blog --site https://example.com
+```
+
+It adds the files below, never replaces one of yours, and tells you what’s left to do. There’s nothing to install.
+
+Would you rather do it by hand, or see what it adds? Here’s every file.
 
 Tested with SvelteKit 3.7 and Svelte 5.
 
@@ -61,6 +73,8 @@ Create `src/routes/blog/+page.server.js`:
 ```js
 import { listPosts } from "./posts.server.js";
 
+export const prerender = false;
+
 export async function load({ setHeaders }) {
   setHeaders({ "cache-control": "public, max-age=0, s-maxage=60" });
   return { posts: await listPosts() };
@@ -71,6 +85,8 @@ Create `src/routes/blog/+page.svelte`:
 
 ```svelte
 <script>
+  import "./blog.css";
+
   let { data } = $props();
   // Dates arrive as Unix seconds.
   const date = (seconds) =>
@@ -85,14 +101,16 @@ Create `src/routes/blog/+page.svelte`:
   <link rel="canonical" href="https://example.com/blog" />
 </svelte:head>
 
-<h1>Blog</h1>
-{#each data.posts as post (post.slug)}
-  <article>
-    <h2><a href="/blog/{post.slug}">{post.title}</a></h2>
-    <p>{date(post.publishedAt)}</p>
-    <p>{post.excerpt}</p>
-  </article>
-{/each}
+<div class="blog">
+  <h1>Blog</h1>
+  {#each data.posts as post (post.slug)}
+    <article>
+      <h2><a href="/blog/{post.slug}">{post.title}</a></h2>
+      <p class="date">{date(post.publishedAt)}</p>
+      <p>{post.excerpt}</p>
+    </article>
+  {/each}
+</div>
 ```
 
 ## 3. Add the article page
@@ -102,6 +120,8 @@ Create `src/routes/blog/[slug]/+page.server.js`:
 ```js
 import { error } from "@sveltejs/kit";
 import { getPost } from "../posts.server.js";
+
+export const prerender = false;
 
 export async function load({ params, setHeaders }) {
   const post = await getPost(params.slug);
@@ -115,6 +135,8 @@ Create `src/routes/blog/[slug]/+page.svelte`:
 
 ```svelte
 <script>
+  import "../blog.css";
+
   let { data } = $props();
   const post = $derived(data.post);
   const description = $derived(post.seoDescription || post.excerpt);
@@ -130,12 +152,84 @@ Create `src/routes/blog/[slug]/+page.svelte`:
   {#if post.coverImage}<meta property="og:image" content={post.coverImage} />{/if}
 </svelte:head>
 
-<h1>{post.title}</h1>
-<p>{post.author.name}</p>
-{@html post.renderedHtml}
+<div class="blog">
+  <h1>{post.title}</h1>
+  <p class="date">{post.author.name}</p>
+  {@html post.renderedHtml}
+</div>
 ```
 
-BlogStax cleans the article HTML before it’s published, so `{@html}` is safe here. Svelte’s scoped styles don’t reach that HTML, so style it with `:global()` or your main stylesheet.
+BlogStax cleans the article HTML before it’s published, so `{@html}` is safe here. 
+
+Create `src/routes/blog/blog.css`:
+
+```css
+.blog {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  line-height: 1.7;
+}
+.blog h1,
+.blog h2,
+.blog h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.blog h1 {
+  margin: 0 0 1rem;
+  font-size: 2.25em;
+  font-weight: 700;
+}
+.blog h2,
+.blog h3 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+.blog h3 {
+  font-size: 1.2em;
+}
+.blog p,
+.blog ul,
+.blog ol,
+.blog pre,
+.blog figure,
+.blog blockquote {
+  margin: 0 0 1.25rem;
+}
+.blog ul,
+.blog ol {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+.blog ol {
+  list-style: decimal;
+}
+.blog p a,
+.blog li a {
+  text-decoration: underline;
+}
+.blog .date {
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+.blog img {
+  max-width: 100%;
+  height: auto;
+}
+.blog pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+.blog blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid;
+}
+```
+
+Change it as you like. Your site’s own fonts and colors still apply.
 
 ## 4. Add the sitemap
 
@@ -143,6 +237,8 @@ Create `src/routes/blog/sitemap.xml/+server.js`:
 
 ```js
 import { load } from "../posts.server.js";
+
+export const prerender = false;
 
 export async function GET() {
   const response = await load("/sitemap.xml");
@@ -155,9 +251,9 @@ export async function GET() {
 
 Add its address to your robots file. For RSS, do the same in `blog/feed.xml` with `/feed.xml`.
 
-## If your site is fully prerendered
+## If you use the static adapter
 
-These pages load posts on request. If your root layout sets `prerender = true`, add `export const prerender = false;` to the two `+page.server.js` files and `+server.js`, and use the adapter for your host instead of the static one.
+These pages load posts on request, so they need the adapter for your host instead. The rest of your site can stay prerendered.
 
 ## Hand it over
 

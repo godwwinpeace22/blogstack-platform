@@ -23,7 +23,39 @@ import {
 } from "@blogstack/sdk/react";
 
 import { api } from "../../lib/api";
-import type { CreateApiKeyResponse } from "@blogstack/sdk";
+import { ConnectAssistant } from "../../components/connect-assistant";
+import type { ApiKeyScope, CreateApiKeyResponse } from "@blogstack/sdk";
+
+/** Everything needed to write, without changing what readers can see. */
+const DRAFTS: ApiKeyScope[] = [
+  "projects:read",
+  "posts:read",
+  "posts:write",
+  "tags:read",
+  "tags:write",
+  "media:read",
+  "media:write",
+  "seo:read",
+  "links:read",
+  "analytics:read",
+];
+const ACCESS = {
+  drafts: {
+    label: "Write drafts",
+    hint: "For AI tools. It can write and edit, and a person publishes.",
+    scopes: DRAFTS,
+  },
+  publish: {
+    label: "Write and publish",
+    hint: "It can also publish, schedule, unpublish, and delete articles.",
+    scopes: [...DRAFTS, "posts:publish", "links:write"] as ApiKeyScope[],
+  },
+  read: {
+    label: "Read only",
+    hint: "It can read drafts, tags, and reports.",
+    scopes: DRAFTS.filter((scope) => scope.endsWith(":read")),
+  },
+};
 
 export const Route = createFileRoute("/_authed/projects/$projectId/api-keys")({
   component: ApiKeysPage,
@@ -37,6 +69,7 @@ function ApiKeysPage() {
   const [newKey, setNewKey] = React.useState<CreateApiKeyResponse | null>(null);
   const [revokeId, setRevokeId] = React.useState<string | null>(null);
   const [keyName, setKeyName] = React.useState("");
+  const [access, setAccess] = React.useState<keyof typeof ACCESS>("drafts");
   const [copied, setCopied] = React.useState(false);
 
   const createMutation = useCreateApiKey(api, projectId, {
@@ -52,7 +85,7 @@ function ApiKeysPage() {
 
   function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    createMutation.mutate({ name: keyName });
+    createMutation.mutate({ name: keyName, scopes: ACCESS[access].scopes });
   }
 
   function copyKey(key: string) {
@@ -70,7 +103,7 @@ function ApiKeysPage() {
         <Card className="border-green-500/40 bg-green-500/5">
           <CardHeader>
             <CardTitle className="text-base">
-              API key created — save it now!
+              API key created. Save it now.
             </CardTitle>
             <CardDescription>
               This key won't be shown again. Copy it and store it securely.
@@ -106,7 +139,8 @@ function ApiKeysPage() {
         <div>
           <h2 className="text-lg font-semibold">API Keys</h2>
           <p className="text-sm text-muted-foreground">
-            Keys are masked after creation — only the prefix is stored.
+            A key works for this blog only. You can see it once, when you create
+            it.
           </p>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
@@ -165,6 +199,8 @@ function ApiKeysPage() {
         )}
       </div>
 
+      <ConnectAssistant {...(newKey ? { plaintext: newKey.plaintext } : {})} />
+
       {/* Create key dialog */}
       <Dialog
         open={createOpen}
@@ -184,13 +220,33 @@ function ApiKeysPage() {
                 id="key-name"
                 value={keyName}
                 onChange={(e) => setKeyName(e.target.value)}
-                placeholder="e.g. Production deployment"
+                placeholder="e.g. Claude on my laptop"
                 required
               />
               <p className="text-xs text-muted-foreground">
                 A descriptive label to identify this key.
               </p>
             </div>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">This key can</legend>
+              {Object.entries(ACCESS).map(([value, option]) => (
+                <label key={value} className="flex items-start gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="access"
+                    className="mt-1"
+                    checked={access === value}
+                    onChange={() => setAccess(value as keyof typeof ACCESS)}
+                  />
+                  <span>
+                    {option.label}
+                    <span className="block text-xs text-muted-foreground">
+                      {option.hint}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
             {createMutation.error && (
               <p className="text-sm text-destructive">
                 {createMutation.error.message}

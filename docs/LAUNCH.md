@@ -1,15 +1,15 @@
 # BlogStax launch
 
-## Founding beta (from 1 January 2027)
+## Free access (from 1 January 2027)
 
-Payments are off for now, so BlogStax Cloud runs as a free beta. This section overrides any older pilot, trial or price statement below.
+Payments are off for now, so BlogStax Cloud is free until paid plans open. Customers never see the word beta; it remains only in database and API field names. This section overrides any older pilot, trial or price statement below.
 
 - Plans are Site (`solo`, $29/$290, one blog) and Agency (`studio`, $99/$990, ten blogs). `growth` is unlisted and can only be assigned by an operator.
 - `deployment_settings.beta=1` stops unpaid hosted accounts expiring. Beta budgets are the `beta_*` columns in the same row.
 - `SIGNUP_MODE=open` admits anyone with a verified email. `SIGNUP_LIMIT=100` pauses signup once 100 accounts own a blog; invited clients can still join. Raise it in `.launch/app.wrangler.json` and redeploy.
 - Deploy with `node scripts/release.mjs`. Preview the steps with `node scripts/release.mjs --dry-run`.
 
-End the beta only by announcing a date. The database rejects a date under 30 days away and rejects switching the flag off:
+End free access only by announcing a date. The database rejects a date under 30 days away and rejects switching the flag off:
 
     UPDATE deployment_settings SET beta_ends_at=unixepoch('2027-06-01') WHERE id=1;
 
@@ -20,6 +20,8 @@ Owners are emailed at the next hourly run and again in the final week. Do this o
 ## Installer, import and scheduling (1 January 2027)
 
 - `blogstack-installer` builds the `blogstax` command. `release.mjs` packs it into the registry. When its version changes, update the address in `blogstack-site/src/lib/site.ts`, `blogstack-dashboard/app/components/connect-website.tsx` and the quickstart. Old versions stop being served, so bump it only for real changes.
+- The installer also holds ready-made files for Astro, SvelteKit, Nuxt, React Router and PHP in `blogstack-installer/frameworks`. The guides on the website must show the same code, and a test checks that.
+- `/mcp` on the API is a remote MCP server. Each tool calls the ordinary API with the caller’s key. `posts:publish` is a separate permission from `posts:write`.
 - The installer pins `@blogstack/sdk` and `@blogstack/ui` 0.2.0. Its stylesheet is compiled from the UI source, so rebuild it after changing component classes.
 - Scheduled posts are picked up by the minute cron. A post more than a day late goes back to draft and its author is emailed.
 - WordPress files are read in the browser. Images are fetched by the isolated scanner Worker, which has the public-address checks, so deploy it before the app.

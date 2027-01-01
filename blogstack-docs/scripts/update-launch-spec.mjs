@@ -27,11 +27,7 @@ for (const t of spec.tags)
 for (const name of ["billing", "seo", "links", "analytics", "agent-runs"])
   if (!spec.tags.some((t) => t.name === name)) spec.tags.push({ name });
 for (const p of Object.keys(spec.paths))
-  if (
-    p.includes("/webhooks") ||
-    p.startsWith("/draft/")
-  )
-    delete spec.paths[p];
+  if (p.includes("/webhooks") || p.startsWith("/draft/")) delete spec.paths[p];
 for (const key of [
   "WebhookEvent",
   "Webhook",
@@ -452,7 +448,7 @@ op(
   "Editors only. JPEG, PNG, GIF, WebP or AVIF up to 10 MiB from a public address.",
 );
 spec.paths["/projects"].post.description =
-  "Creates a blog in the selected billing account. Site allows one blog and Agency ten. Blogs created during the founding beta do not expire while it runs.";
+  "Creates a blog in the selected billing account. Site allows one blog and Agency ten. Blogs created during free access do not expire while it lasts.";
 s.CreateProjectRequest.required = ["name"];
 s.CreateProjectRequest.properties.settings = ref("ProjectSettings");
 spec.paths["/projects/{projectId}/posts/{postId}/unpublish"].post.summary =

@@ -15,12 +15,13 @@ import AiAssistance from "../components/AiAssistance.astro";
 import SetupAssistant from "../components/SetupAssistant.astro";
 import Hosting from "../components/Hosting.astro";
 import { BETA_LIMITS, PLANS } from "@blogstack/core";
+import AiTools from "../components/AiTools.astro";
 import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
 ---
 
 <Layout
   title="BlogStax | Client blogs inside the websites you build"
-  description="For agencies and freelancers. Add a blog to a client’s existing site, match its design, and give the client a simple editor. No WordPress install to maintain. Free during the founding beta."
+  description="For agencies and freelancers. Add a blog to a client’s existing site, match its design, and give the client a simple editor. Works with Next.js, Astro, SvelteKit, Nuxt, React Router, and PHP."
 >
   <Navbar/>
 
@@ -31,12 +32,12 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
 
       <div class="hero-badge">
         <div class="hero-badge-dot"></div>
-        Founding beta · free while it runs
+        Free for now · no card needed
       </div>
 
       <h1>Give clients a blog<br /><em>inside the site you built.</em></h1>
       <p class="hero-sub">They write in a simple editor. Posts appear at <strong>theirsite.com/blog</strong> in your design, with no WordPress install to maintain.</p>
-      <p class="hero-framework"><a href={DOCS_URL + "/docs/quickstart"}>Next.js starter</a>. <a href={DOCS_URL + "/docs/sdk"}>JavaScript SDK</a> and <a href={DOCS_URL + "/docs/api-reference"}>JSON API</a> for other frameworks.</p>
+      <p class="hero-framework">One command for <a href="/blog/add-a-blog-to-nextjs">Next.js</a>, <a href="/blog/add-a-blog-to-astro">Astro</a>, <a href="/blog/add-a-blog-to-sveltekit">SvelteKit</a>, <a href="/blog/add-a-blog-to-nuxt">Nuxt</a>, <a href="/blog/add-a-blog-to-react-router">React Router</a>, and <a href="/blog/add-a-blog-to-php">PHP</a>. A <a href={DOCS_URL + "/docs/api-reference"}>JSON API</a> for everything else.</p>
 
       <div class="hero-actions">
         <a href={ACCESS_URL} class="btn btn-primary">{ACCESS_LABEL}</a>
@@ -63,14 +64,14 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
           </div>
           <div id="tab-sdk" class="tab-content">
 <pre>Copy the install command from your BlogStax dashboard
-and run it in your Next.js project.
+and run it in your website’s folder.
 
-Adding 10 files to app/blog
+Found Astro. Adding 7 files:
 
 ✓ Blog index and article pages at /blog
 ✓ Search metadata, sitemap and RSS
-✓ Your site’s own font and colors, light or dark
-✓ Nothing else in your project is changed</pre>
+✓ Your site’s own font and colors
+✓ None of your existing files are replaced</pre>
           </div>
           <div id="tab-components" class="tab-content">
 <pre><span class="t-keyword">import</span> { <span class="t-type">Blog</span> } <span class="t-keyword">from</span> <span class="t-str">'@/components/ui/blog'</span>
@@ -94,9 +95,9 @@ Adding 10 files to app/blog
 
     <div class="stats-bar">
       <div class="stat"><div class="stat-num">/blog</div><div class="stat-label">On the client’s own domain</div></div>
-      <div class="stat"><div class="stat-num">1</div><div class="stat-label">Command to add it<br />to a Next.js site</div></div>
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Frameworks with a<br />one-command setup</div></div>
       <div class="stat"><div class="stat-num">MIT</div><div class="stat-label">The whole platform</div></div>
-      <div class="stat"><div class="stat-num">$0</div><div class="stat-label">During the founding beta<br />No card needed</div></div>
+      <div class="stat"><div class="stat-num">$0</div><div class="stat-label">Until paid plans open<br />No card needed</div></div>
       <div class="stat"><div class="stat-num">{PLANS.studio.maxProjects}</div><div class="stat-label">Client blogs<br />in one account</div></div>
     </div>
 
@@ -131,7 +132,7 @@ Adding 10 files to app/blog
           <div class="pillar-header"><div class="pillar-tag">@blogstack/sdk</div><div class="pillar-num">02</div></div>
           <div class="pillar-body">
             <h3>SDK and API</h3>
-            <p>Copy the Next.js routes for server-rendered articles. For another framework, fetch the same posts using the JavaScript SDK or public JSON API.</p>
+            <p>Articles arrive as finished HTML, so search engines can read them. Use the JSON API from any language, or the typed JavaScript SDK.</p>
             <div class="pillar-features">
               <div class="pillar-feature">Server, static, or client rendering</div>
               <div class="pillar-feature">Metadata and JSON-LD</div>
@@ -219,32 +220,33 @@ Adding 10 files to app/blog
     <section id="sdk" class="reveal">
       <div class="showcase-grid">
         <div class="showcase-info">
-          <div class="section-label">Next.js integration</div>
+          <div class="section-label">Setup</div>
           <h2 class="section-title showcase-title">Get your first post<br /><em>to /blog.</em></h2>
-          <p class="section-sub showcase-sub">One command adds the index, article pages, a sitemap, and RSS to an existing Next.js project. It works with or without Tailwind, in TypeScript or JavaScript.</p>
+          <p class="section-sub showcase-sub">One command finds your framework and adds the index, article pages, a sitemap, and RSS. It works with Next.js, Astro, SvelteKit, Nuxt, React Router, and PHP.</p>
 
           <div class="showcase-step"><div class="step-num" aria-hidden="true">1</div><div class="step-content"><h4>Create a blog</h4><p>Choose a project slug and set the address your readers will visit.</p></div></div>
-          <div class="showcase-step"><div class="step-num" aria-hidden="true">2</div><div class="step-content"><h4>Run the command</h4><p>Copy it from your dashboard. It adds one folder, and never overwrites your files.</p></div></div>
+          <div class="showcase-step"><div class="step-num" aria-hidden="true">2</div><div class="step-content"><h4>Run the command</h4><p>Copy it from your dashboard. It never replaces your files, and tells you if anything is left to do.</p></div></div>
           <div class="showcase-step"><div class="step-num" aria-hidden="true">3</div><div class="step-content"><h4>Publish the first post</h4><p>Preview your draft in the editor, publish it, and open the article on your website.</p></div></div>
-          <a class="m-link" href={DOCS_URL+"/docs/quickstart"}>Follow the Next.js quickstart</a>
+          <a class="m-link" href={DOCS_URL+"/docs/quickstart"}>Follow the quickstart</a>
         </div>
 
         <div class="code-window showcase-window">
           <div class="code-titlebar">
             <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
-            <span class="code-filename">app/blog</span>
+            <span class="code-filename">What it adds to an Astro site</span>
           </div>
-<pre>layout.tsx
-page.tsx
-[slug]/page.tsx
-sitemap.xml/route.ts
-feed.xml/route.ts
+<pre><span class="t-comment">// The pages</span>
+src/pages/blog/index.astro
+src/pages/blog/[slug].astro
+src/pages/blog/sitemap.xml.js
+src/pages/blog/feed.xml.js
 
-<span class="t-comment">// Spacing, corners and heading font</span>
-blogstax.css
+<span class="t-comment">// Your header, footer and styles</span>
+src/layouts/BlogLayout.astro
+src/styles/blog.css
 
 <span class="t-comment">// Your blog's slug and address</span>
-_blogstax/config.ts</pre>
+src/lib/blog.js</pre>
         </div>
       </div>
     </section>
@@ -255,6 +257,8 @@ _blogstax/config.ts</pre>
     <div class="m-rule"></div>
     <AiAssistance/>
     <div class="m-rule"></div>
+    <AiTools/>
+    <div class="m-rule"></div>
     <SetupAssistant/>
     <div class="m-rule"></div>
     <PublishingOwnership/>
@@ -264,9 +268,9 @@ _blogstax/config.ts</pre>
 
     <section id="pricing" class="reveal">
       <div class="pricing-intro">
-        <div class="section-label pricing-label">Free now · prices after the beta</div>
+        <div class="section-label pricing-label">Free for now</div>
         <h2 class="section-title">One site or <em>all your clients.</em></h2>
-        <p class="section-sub pricing-sub">Everything is free during the founding beta. These are the prices you can choose from when it ends. We’ll email you at least {BETA_LIMITS.noticeDays} days before, and nothing is charged automatically.</p>
+        <p class="section-sub pricing-sub">Everything is free until paid plans open. These are the prices you’ll choose from then. We’ll email you at least {BETA_LIMITS.noticeDays} days before, and nothing is charged automatically.</p>
       </div>
 
       <PricingPlans/>
@@ -279,7 +283,7 @@ _blogstax/config.ts</pre>
 
     <div class="cta-section reveal">
       <h2>Put a blog on your<br /><em>next client site.</em></h2>
-      <p>Join the founding beta free, without a card. Or read the quickstart first and see how the pages fit into your project.</p>
+      <p>Start free, without a card. Or read the quickstart first and see how the pages fit into your project.</p>
       <div class="cta-actions-row">
         <a href={ACCESS_URL} class="btn btn-primary cta-btn">{ACCESS_LABEL}</a>
         <a href={DOCS_URL+"/docs/quickstart"} class="btn btn-ghost cta-btn">Read the quickstart</a>
@@ -310,7 +314,7 @@ _blogstax/config.ts</pre>
       display: flex;
       align-items: center;
       gap: 8px;
-      font-family: var(--mono);
+      font-family: var(--sans);
       font-size: 14px;
       font-weight: 500;
       letter-spacing: -0.02em;
@@ -428,12 +432,11 @@ _blogstax/config.ts</pre>
       border: 1px solid rgba(232, 255, 71, 0.3);
       border-radius: 100px;
       background: var(--accent-subtle);
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 13px;
       color: var(--accent);
       margin-bottom: 32px;
       animation: fadeUp 0.6s ease both;
-      letter-spacing: 0.04em;
     }
 
     .hero-badge-dot {
@@ -445,11 +448,11 @@ _blogstax/config.ts</pre>
     }
 
     .hero h1 {
-      font-family: var(--serif);
-      font-size: clamp(52px, 8vw, 96px);
-      font-weight: 400;
+      font-family: var(--sans);
+      font-size: clamp(42px, 6.4vw, 78px);
+      font-weight: 600;
       line-height: 1;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.035em;
       max-width: 900px;
       animation: fadeUp 0.6s 0.1s ease both;
       position: relative;
@@ -458,7 +461,7 @@ _blogstax/config.ts</pre>
     .hero h1 em,
     .section-title em,
     .cta-section h2 em {
-      font-style: italic;
+      font-style: normal;
       color: var(--accent);
     }
 
@@ -573,7 +576,7 @@ _blogstax/config.ts</pre>
     .pricing-plan,
     .footer-copy,
     code {
-      font-family: var(--mono);
+      font-family: var(--sans);
     }
 
     .code-filename,
@@ -613,7 +616,7 @@ _blogstax/config.ts</pre>
 
     pre {
       padding: 24px;
-      font-family: var(--mono);
+      font-family: var(--code);
       font-size: 13px;
       line-height: 1.8;
       overflow-x: auto;
@@ -637,20 +640,18 @@ _blogstax/config.ts</pre>
     }
 
     .section-label {
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 13px;
       color: var(--accent);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
       margin-bottom: 16px;
     }
 
     .section-title {
-      font-family: var(--serif);
-      font-size: clamp(36px, 5vw, 56px);
-      font-weight: 400;
+      font-family: var(--sans);
+      font-size: clamp(32px, 4.4vw, 50px);
+      font-weight: 600;
       line-height: 1.1;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.035em;
       margin-bottom: 20px;
     }
 
@@ -721,7 +722,7 @@ _blogstax/config.ts</pre>
     .pillar-tag,
     .step-num,
     .pricing-featured-badge {
-      font-family: var(--mono);
+      font-family: var(--code);
       font-size: 10px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -737,15 +738,15 @@ _blogstax/config.ts</pre>
     }
 
     .pillar-num {
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 13px;
       color: var(--text-dim);
     }
 
     .pillar-body h3 {
-      font-family: var(--serif);
-      font-size: 22px;
-      font-weight: 400;
+      font-family: var(--sans);
+      font-size: 19px;
+      font-weight: 600;
       margin-bottom: 12px;
       line-height: 1.2;
     }
@@ -758,6 +759,7 @@ _blogstax/config.ts</pre>
     }
 
     .pillar-features {
+      margin-top: 18px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -767,9 +769,9 @@ _blogstax/config.ts</pre>
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
-      font-family: var(--mono);
+      font-family: var(--sans);
     }
 
     .pillar-feature::before {
@@ -822,11 +824,9 @@ _blogstax/config.ts</pre>
     }
 
     .blog-card-tag {
-      font-family: var(--mono);
-      font-size: 10px;
+      font-family: var(--sans);
+      font-size: 12px;
       color: var(--accent);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       margin-bottom: 8px;
     }
 
@@ -842,9 +842,9 @@ _blogstax/config.ts</pre>
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 11px;
+      font-size: 13px;
       color: var(--text-muted);
-      font-family: var(--mono);
+      font-family: var(--sans);
     }
 
     .blog-card-meta-dot {
@@ -948,10 +948,10 @@ _blogstax/config.ts</pre>
     }
 
     .pricing-price {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-size: 48px;
       line-height: 1;
-      margin-bottom: 4px;
+      margin-bottom: 4px; font-weight: 600;
     }
 
     .pricing-price sup {
@@ -1034,11 +1034,11 @@ _blogstax/config.ts</pre>
     }
 
     .cta-section h2 {
-      font-family: var(--serif);
-      font-size: clamp(40px, 6vw, 72px);
-      font-weight: 400;
+      font-family: var(--sans);
+      font-size: clamp(34px, 5vw, 58px);
+      font-weight: 600;
       line-height: 1.1;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.035em;
       margin-bottom: 24px;
       position: relative;
     }
@@ -1059,7 +1059,7 @@ _blogstax/config.ts</pre>
     }
 
     .footer-logo {
-      font-family: var(--mono);
+      font-family: var(--sans);
       font-size: 13px;
       color: var(--text-muted);
       display: flex;
@@ -1118,17 +1118,16 @@ _blogstax/config.ts</pre>
     }
 
     .stat-num {
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-size: 28px;
       line-height: 1;
-      margin-bottom: 4px;
+      margin-bottom: 4px; font-weight: 600;
     }
 
     .stat-label {
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 13px;
       color: var(--text-muted);
-      letter-spacing: 0.04em;
     }
 
     .reveal.will-reveal {

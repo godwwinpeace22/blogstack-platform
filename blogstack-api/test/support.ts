@@ -121,6 +121,7 @@ export function fixture() {
       "projects:read",
       "posts:read",
       "posts:write",
+      "posts:publish",
       "media:read",
       "media:write",
       "tags:read",

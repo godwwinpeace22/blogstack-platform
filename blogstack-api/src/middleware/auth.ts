@@ -22,7 +22,7 @@ export const requireAuth = createMiddleware<HonoEnv>(async (c, next) => {
     const segments = new URL(c.req.url).pathname.split("/").filter(Boolean);
     const resource =
       !segments[2] || segments[2] === "stats" ? "projects" : segments[2];
-    if (!permitsApiKey(key, projectId, resource, c.req.method)) {
+    if (!permitsApiKey(key, projectId, resource, c.req.method, segments[4])) {
       return c.json(
         { error: "API key does not permit this operation", code: "FORBIDDEN" },
         403,
@@ -89,7 +89,7 @@ export const requireAuth = createMiddleware<HonoEnv>(async (c, next) => {
 
 // ─── API key resolution ───────────────────────────────────────────────────────
 
-async function resolveApiKey(
+export async function resolveApiKey(
   plaintext: string,
   db: import("@cloudflare/workers-types").D1Database,
 ): Promise<{

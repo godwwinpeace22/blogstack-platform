@@ -1,7 +1,7 @@
 {
   "name": "blogstax",
-  "version": "0.1.0",
-  "description": "Add a BlogStax blog to an existing Next.js website",
+  "version": "0.2.0",
+  "description": "Add a BlogStax blog to a Next.js, Astro, SvelteKit, Nuxt, React Router or PHP website",
   "author": "BlogStax",
   "license": "MIT",
   "type": "module",

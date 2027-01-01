@@ -3,6 +3,8 @@ title: AI assistants
 description: Reviewable writing, SEO and linking proposals.
 ---
 
+These assistants work inside the BlogStax dashboard. To write from Claude, Codex or Cursor instead, [connect it through MCP](/docs/mcp). That doesn't use AI credits.
+
 Writing, SEO and linking profiles use one bounded Workers AI runtime. They inspect authorized blog content and propose changes. They cannot publish, delete content, change settings or apply edits themselves.
 
 A run makes at most four model calls. Available tools list published articles, read a selected draft or published article, inspect SEO findings and inspect the blog's link report. Tools are project scoped and permissions are checked again while the run executes.
@@ -23,6 +25,6 @@ Long documents are bounded by context and output limits. Full-content rewrites r
 
 One credit covers up to 4,000 input tokens and 1,000 output tokens across the entire run. Usage is rounded up using the larger input/output requirement. A run reserves up to eight available credits and returns unused reservations. Failed runs do not charge credits.
 
-Monthly credits are 100 during the founding beta and on Site, and 500 on Agency. Annual billing refreshes allowances monthly. There are no automatic purchases or overage charges.
+Monthly credits are 100 during free access and on Site, and 500 on Agency. Annual billing refreshes allowances monthly. There are no automatic purchases or overage charges.
 
 The model is Cloudflare Workers AI's llama-3.3-70b-instruct-fp8-fast. Requested content and relevant excerpts are processed by Cloudflare. Model credentials remain server-side. Review factual accuracy before publishing.

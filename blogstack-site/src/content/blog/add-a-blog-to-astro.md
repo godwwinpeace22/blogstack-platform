@@ -8,17 +8,29 @@ tags: ["guide"]
 
 Astro’s content collections are excellent when you write the posts yourself. They’re less good when a client does, because each post is a file in your repository and a new build.
 
-This guide adds a `/blog` that reads posts from BlogStax instead. Your client writes in an editor, and posts appear without a rebuild. It takes four small files.
+This guide adds a `/blog` that reads posts from BlogStax instead. Your client writes in an editor, and posts appear without a rebuild. You can add it with one command or copy the files yourself.
 
 ## Before you start
 
-You need a BlogStax account, which is free during the founding beta and doesn’t need a card.
+You need a BlogStax account. It’s free, and you don’t need a card.
 
 1. [Sign up](https://app.blogstax.dev/register) and create a blog. Note its **slug**.
 2. In the blog’s settings, set the website blog URL to `https://example.com/blog`, using your own domain.
 3. Publish one post, so you have something to look at.
 
 Published posts are public, so the code below doesn’t need an API key.
+
+## The quick way
+
+Run this in your website’s folder. Your dashboard has the same command with your details filled in.
+
+```sh
+npx --yes https://registry.blogstax.dev/downloads/blogstax-0.2.0.tgz add --project your-blog --site https://example.com
+```
+
+It adds the files below, never replaces one of yours, and tells you what’s left to do. You’ll still need the adapter from step 1.
+
+Would you rather do it by hand, or see what it adds? Here’s every file.
 
 Tested with Astro 7.5.
 
@@ -68,12 +80,116 @@ export const formatDate = (seconds) =>
   });
 ```
 
-## 3. Add the index
+## 3. Add a layout
+
+Create `src/layouts/BlogLayout.astro`. Put your site’s header and footer where the comments are:
+
+```astro
+---
+import "../styles/blog.css";
+
+const { title, description, canonical, image, noIndex } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {noIndex && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {image && <meta property="og:image" content={image} />}
+  </head>
+  <body>
+    <!-- Your site's header goes here -->
+    <main class="blog">
+      <slot />
+    </main>
+    <!-- Your site's footer goes here -->
+  </body>
+</html>
+```
+
+Create `src/styles/blog.css`:
+
+```css
+.blog {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  line-height: 1.7;
+}
+.blog h1,
+.blog h2,
+.blog h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.blog h1 {
+  margin: 0 0 1rem;
+  font-size: 2.25em;
+  font-weight: 700;
+}
+.blog h2,
+.blog h3 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+.blog h3 {
+  font-size: 1.2em;
+}
+.blog p,
+.blog ul,
+.blog ol,
+.blog pre,
+.blog figure,
+.blog blockquote {
+  margin: 0 0 1.25rem;
+}
+.blog ul,
+.blog ol {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+.blog ol {
+  list-style: decimal;
+}
+.blog p a,
+.blog li a {
+  text-decoration: underline;
+}
+.blog .date {
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+.blog img {
+  max-width: 100%;
+  height: auto;
+}
+.blog pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+.blog blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid;
+}
+```
+
+Change it as you like. Your site’s own fonts and colors still apply.
+
+## 4. Add the index
 
 Create `src/pages/blog/index.astro`:
 
 ```astro
 ---
+import BlogLayout from "../../layouts/BlogLayout.astro";
 import { BLOG_URL, formatDate, listPosts } from "../../lib/blog.js";
 export const prerender = false;
 
@@ -81,71 +197,49 @@ const posts = await listPosts();
 Astro.response.headers.set("Cache-Control", "public, max-age=0, s-maxage=60");
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Blog</title>
-    <link rel="canonical" href={BLOG_URL} />
-  </head>
-  <body>
-    <main>
-      <h1>Blog</h1>
-      {posts.map((post) => (
-        <article>
-          <h2><a href={"/blog/" + post.slug}>{post.title}</a></h2>
-          <p>{formatDate(post.publishedAt)}</p>
-          <p>{post.excerpt}</p>
-        </article>
-      ))}
-    </main>
-  </body>
-</html>
+<BlogLayout title="Blog" canonical={BLOG_URL}>
+  <h1>Blog</h1>
+  {posts.map((post) => (
+    <article>
+      <h2><a href={"/blog/" + post.slug}>{post.title}</a></h2>
+      <p class="date">{formatDate(post.publishedAt)}</p>
+      <p>{post.excerpt}</p>
+    </article>
+  ))}
+</BlogLayout>
 ```
 
-Swap the outer HTML for your own layout component. Keep the title and canonical link.
-
-## 4. Add the article page
+## 5. Add the article page
 
 Create `src/pages/blog/[slug].astro`:
 
 ```astro
 ---
+import BlogLayout from "../../layouts/BlogLayout.astro";
 import { formatDate, getPost } from "../../lib/blog.js";
 export const prerender = false;
 
 const post = await getPost(Astro.params.slug);
 if (!post) return new Response("Article not found", { status: 404 });
 Astro.response.headers.set("Cache-Control", "public, max-age=0, s-maxage=60");
-
-const description = post.seoDescription || post.excerpt;
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{post.seoTitle || post.title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={post.canonicalUrl} />
-    {post.noIndex && <meta name="robots" content="noindex" />}
-    <meta property="og:title" content={post.title} />
-    <meta property="og:description" content={description} />
-    {post.coverImage && <meta property="og:image" content={post.coverImage} />}
-  </head>
-  <body>
-    <main>
-      <h1>{post.title}</h1>
-      <p>{post.author.name}, {formatDate(post.publishedAt)}</p>
-      <div set:html={post.renderedHtml} />
-    </main>
-  </body>
-</html>
+<BlogLayout
+  title={post.seoTitle || post.title}
+  description={post.seoDescription || post.excerpt}
+  canonical={post.canonicalUrl}
+  image={post.coverImage}
+  noIndex={post.noIndex}
+>
+  <h1>{post.title}</h1>
+  <p class="date">{post.author.name}, {formatDate(post.publishedAt)}</p>
+  <div set:html={post.renderedHtml} />
+</BlogLayout>
 ```
 
 BlogStax cleans the article HTML before it’s published, so `set:html` is safe here.
 
-## 5. Add the sitemap
+## 6. Add the sitemap
 
 Create `src/pages/blog/sitemap.xml.js`:
 

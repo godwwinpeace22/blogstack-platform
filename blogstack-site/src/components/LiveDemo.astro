@@ -6,8 +6,8 @@ const demo = DEMO_URL.replace(/\/+$/, "");
 
 <aside class="demo-proof" aria-labelledby="demo-proof-title">
   <div class="demo-details">
-    <h2 id="demo-proof-title">See the starter running live.</h2>
-    <p>This blog uses the same Next.js routes you can add to your site.</p>
+    <h2 id="demo-proof-title">See a live blog.</h2>
+    <p>It runs inside an ordinary website, on its own address, with the same pages you’d add to yours.</p>
     <nav aria-label="Live demo resources">
       <a class="m-link demo-link" href={demo}>Open the live blog <span aria-hidden="true">↗</span></a>
       <a class="m-link" href={demo + "/feed.xml"}>RSS feed</a>
@@ -24,7 +24,7 @@ const demo = DEMO_URL.replace(/\/+$/, "");
     <li>
       <a href={SOURCE_URL + "/tree/main/examples/nextjs"}>
         <span class="mark next-mark"><img src="/brand/nextjs-white.svg" alt="Next.js" width="278" height="56" loading="lazy" /></span>
-        <span class="mark-role">Starter source</span>
+        <span class="mark-role">Demo source</span>
       </a>
     </li>
     <li>
@@ -54,7 +54,7 @@ const demo = DEMO_URL.replace(/\/+$/, "");
   }
 
   .demo-details h2 {
-    font: 400 clamp(2rem, 3.4vw, 2.65rem)/1.08 var(--serif);
+    font: 600 clamp(2rem, 3.4vw, 2.65rem)/1.08 var(--sans);
   }
 
   .demo-details p {
@@ -121,7 +121,7 @@ const demo = DEMO_URL.replace(/\/+$/, "");
 
   .mark-role {
     color: var(--text-muted);
-    font: .67rem/1.4 var(--mono);
+    font: .67rem/1.4 var(--sans);
   }
 
   .demo-marks a:hover .mark-role {

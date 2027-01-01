@@ -215,7 +215,13 @@ app.patch(
       throw new HTTPException(403, {
         message: "Writers can edit their own posts only",
       });
-    assertEditableSchedule(role, post.status);
+    // A key without the publish permission must not change what goes live.
+    assertEditableSchedule(
+      c.var.apiKey && !c.var.apiKey.scopes.includes("posts:publish")
+        ? "writer"
+        : role,
+      post.status,
+    );
     const { revision, ...changes } = c.req.valid("json");
     return c.json(
       serializeDraft(post, await saveDraft(c.env, post, changes, revision)),

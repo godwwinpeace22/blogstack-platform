@@ -3,7 +3,7 @@ title: Set up with an AI coding assistant
 description: Give your preferred coding assistant the right project context, installation steps and verification checklist.
 ---
 
-You can connect BlogStax yourself with the [quickstart](/docs/quickstart), or use your preferred coding assistant to help with the code. This works as a guided integration prompt for tools such as Codex, Claude Code and Cursor; it is not a hosted installation agent or an MCP connection.
+You can connect BlogStax yourself with the [quickstart](/docs/quickstart), or use your preferred coding assistant to help with the code. This works as a guided integration prompt for tools such as Codex, Claude Code and Cursor; it is not a hosted installation agent. To write articles from an AI tool, see [MCP](/docs/mcp).
 
 The setup prompt does not use your BlogStax AI credits. Your coding assistant's own account and usage terms apply.
 
@@ -20,13 +20,13 @@ You can also [read the default prompt](https://blogstax.dev/setup-prompt.txt) or
 ## What the prompt asks your assistant to do
 
 - Inspect the framework, router, package manager and styles first.
-- Run the BlogStax installer if the site uses the Next.js App Router.
+- Run the BlogStax installer if the site uses Next.js, Astro, SvelteKit, Nuxt, React Router or PHP.
 - Preserve existing pages, routes, styles, sitemap and robots rules.
 - Link to the blog from the menu and add its sitemap.
 - Verify builds and the public article experience.
 - Ask before deploying, changing DNS, creating external accounts or adding third-party tracking.
 
-The installer needs Next.js 15 or newer with the App Router. If you use a different framework, ask the assistant to explain an SDK-based integration before making changes; do not assume the Next.js files can be copied unchanged.
+For any other framework, ask the assistant to explain how it will use the JSON API before it makes changes.
 
 ## Keep credentials out of the prompt
 

@@ -166,9 +166,9 @@ function SettingsForm({ project }: { project: Project }) {
           Project slug: <code>{project.slug}</code>
         </p>
         <p className="text-sm text-muted-foreground">
-          Use the Next.js reference integration for server-rendered articles,
-          metadata, sitemap and RSS. Public reads do not require a private API
-          key.
+          Add the blog with one command on Next.js, Astro, SvelteKit, Nuxt,
+          React Router or PHP, or use the JSON API anywhere else. Published
+          posts don’t need an API key.
         </p>
         <a
           className="text-sm underline"

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { usePosts } from "@blogstack/sdk/react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api";
@@ -22,6 +22,17 @@ function Agents() {
   return (
     <div className="space-y-5">
       <h2 className="text-xl font-semibold">AI assistants</h2>
+      <p className="text-sm text-muted-foreground">
+        Already use Claude, Codex, or Cursor?{" "}
+        <Link
+          className="underline"
+          to="/projects/$projectId/api-keys"
+          params={{ projectId }}
+        >
+          Connect it to this blog
+        </Link>
+        .
+      </p>
       <ErrorMessage error={posts.error || runs.error} />
       <label className="block text-sm">
         Choose a saved article

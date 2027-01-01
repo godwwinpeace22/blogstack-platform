@@ -20,9 +20,9 @@ export interface Comparison {
 const site = "$" + PLANS.solo.monthly,
   agency = "$" + PLANS.studio.monthly,
   blogs = PLANS.studio.maxProjects;
-const ourPrice = `Free in beta, then ${site} a month for one blog or ${agency} for ${blogs}`;
+const ourPrice = `Free for now, then ${site} a month for one blog or ${agency} for ${blogs}`;
 const ourPages =
-  "As files in your project: one command for Next.js, or build them with the SDK or JSON API";
+  "As files in your project: one command for Next.js, Astro, SvelteKit, Nuxt, React Router, or PHP, and a JSON API for the rest";
 const ourLicense = "MIT, in your own Cloudflare account";
 
 export const COMPARISONS: Comparison[] = [
@@ -47,14 +47,26 @@ export const COMPARISONS: Comparison[] = [
       "You want an MIT license, including for the dashboard.",
     ],
     rows: [
-      ["Pages on your site", ourPages, "Hyvor renders your theme and your server delivers it at /blog, or go headless with the Data API"],
+      [
+        "Pages on your site",
+        ourPages,
+        "Hyvor renders your theme and your server delivers it at /blog, or go headless with the Data API",
+      ],
       ["Design", "Your own code and styles", "Official and custom themes"],
       ["Scheduled posts", "Yes", "Yes"],
       ["Live collaboration", "No", "Yes, with a suggestion mode"],
       ["Languages", "One per blog", "1 to 10 per blog, depending on plan"],
-      ["Comments and newsletter", "Connect your own provider", "Included, with monthly limits"],
+      [
+        "Comments and newsletter",
+        "Connect your own provider",
+        "Included, with monthly limits",
+      ],
       ["Self-hosting", ourLicense, "AGPLv3, with Docker"],
-      ["Price", ourPrice, "€9 a month for one blog, €29 for 2, €79 for 5, €199 for 10"],
+      [
+        "Price",
+        ourPrice,
+        "€9 a month for one blog, €29 for 2, €79 for 5, €199 for 10",
+      ],
     ],
     price:
       "Don’t choose BlogStax over Hyvor Blogs on price. Hyvor sells extra blogs for €5 a month each, so ten blogs on its Pro plan come to about €69 a month with three people per blog. Hyvor’s branding is removed from Pro upward.",
@@ -74,31 +86,54 @@ export const COMPARISONS: Comparison[] = [
       "DropInBlog does a similar job: it adds a hosted blog to a website that already exists. It works with many more platforms. BlogStax focuses on custom-coded sites, puts the pages in your project, and charges one price for a group of clients.",
     them: [
       "Your clients are on Shopify, WordPress, or a site builder.",
-      "You use Laravel, Astro, or Express and want a ready-made package for it.",
+      "You use Laravel or Express and want a ready-made package for it.",
       "You need version history, an audit log, or single sign-on.",
       "You want to resell a blog under your own brand through an established program.",
     ],
     us: [
       "You look after several client blogs and want one bill for all of them.",
-      "You build in Next.js and want page files you can edit.",
+      "You want the page files in your project, where you can edit them.",
       "You want to be able to host the whole platform yourself.",
-      "You’re happy to use a newer product in exchange for a free beta.",
+      "You’re happy to use a newer product, and want to start free.",
     ],
     rows: [
-      ["Pages on your site", ourPages, "Apps and embeds for more than 50 platforms, plus server-rendered packages for Next.js, Laravel, Astro, and others"],
-      ["People", "5 on Site, 50 on Agency", "1 on Solo, 5 on Team, 10 on Business"],
+      [
+        "Pages on your site",
+        ourPages,
+        "Apps and embeds for more than 50 platforms, plus server-rendered packages for Next.js, Laravel, Astro, and others",
+      ],
+      [
+        "People",
+        "5 on Site, 50 on Agency",
+        "1 on Solo, 5 on Team, 10 on Business",
+      ],
       ["Posts", "1,000 per blog", "Unlimited"],
-      ["Version history", "No", "15 minutes on Solo, up to 90 days on Business"],
-      ["Your own brand", "Workspace name and logo included. Shared sign-in pages say BlogStax", "White-label reseller option, with a $499 fee"],
+      [
+        "Version history",
+        "No",
+        "15 minutes on Solo, up to 90 days on Business",
+      ],
+      [
+        "Your own brand",
+        "Workspace name and logo included. Shared sign-in pages say BlogStax",
+        "White-label reseller option, with a $499 fee",
+      ],
       ["Self-hosting", ourLicense, "Hosted service"],
-      ["Price", ourPrice, "Solo is $49 a month billed yearly, or $99 monthly. Team is $159 or $199"],
+      [
+        "Price",
+        ourPrice,
+        "Solo is $49 a month billed yearly, or $99 monthly. Team is $159 or $199",
+      ],
     ],
     price:
       "DropInBlog’s agency page offers resellers 20% off for 2 to 10 accounts. Its pricing page doesn’t say how many blogs each plan includes, so ask before you compare totals.",
     sources: [
       ["DropInBlog pricing", "https://dropinblog.com/pricing/"],
       ["DropInBlog for agencies", "https://dropinblog.com/agencies/"],
-      ["DropInBlog developer docs", "https://docs.dropinblog.com/en/article/does-dropinblog-get-indexed-by-search-engines-wlvfo1/"],
+      [
+        "DropInBlog developer docs",
+        "https://docs.dropinblog.com/en/article/does-dropinblog-get-indexed-by-search-engines-wlvfo1/",
+      ],
     ],
   },
   {
@@ -122,19 +157,38 @@ export const COMPARISONS: Comparison[] = [
       "Your client only needs to write and publish.",
     ],
     rows: [
-      ["Pages on your site", ourPages, "Its own website. At /blog, it needs a reverse proxy, or you build the pages with the Content API"],
-      ["Blog at /blog on the hosted plan", "Every plan", "A $50 a month add-on to the $199 Business plan, plus your own proxy"],
+      [
+        "Pages on your site",
+        ourPages,
+        "Its own website. At /blog, it needs a reverse proxy, or you build the pages with the Content API",
+      ],
+      [
+        "Blog at /blog on the hosted plan",
+        "Every plan",
+        "A $50 a month add-on to the $199 Business plan, plus your own proxy",
+      ],
       ["Paid memberships", "No", "Yes"],
       ["Newsletter", "Connect your own provider", "Built in"],
-      ["People", "5 on Site, 50 on Agency", "1 on Starter, 3 on Publisher, 15 on Business"],
+      [
+        "People",
+        "5 on Site, 50 on Agency",
+        "1 on Starter, 3 on Publisher, 15 on Business",
+      ],
       ["Self-hosting", ourLicense, "MIT, on your own server"],
-      ["Price", ourPrice, "From $18 a month billed yearly for Starter, $29 for Publisher"],
+      [
+        "Price",
+        ourPrice,
+        "From $18 a month billed yearly for Starter, $29 for Publisher",
+      ],
     ],
     price:
       "Self-hosted Ghost has no license fee. You pay for the server and look after updates, backups, and email. Used headless, any hosted plan gives you the Content API, and you build the blog pages yourself.",
     sources: [
       ["Ghost pricing", "https://ghost.org/pricing/"],
-      ["Ghost in a subdirectory", "https://ghost.org/help/run-ghost-from-a-subdirectory/"],
+      [
+        "Ghost in a subdirectory",
+        "https://ghost.org/help/run-ghost-from-a-subdirectory/",
+      ],
       ["Ghost license", "https://docs.ghost.org/license"],
     ],
   },
@@ -159,19 +213,38 @@ export const COMPARISONS: Comparison[] = [
       "You want to move an existing WordPress blog into the new site.",
     ],
     rows: [
-      ["Pages on your site", ourPages, "A second install with its own theme, or build the pages with its REST API"],
-      ["What you maintain", "The blog pages in your project", "WordPress, its theme, and its plugins, unless your host does it"],
+      [
+        "Pages on your site",
+        ourPages,
+        "A second install with its own theme, or build the pages with its REST API",
+      ],
+      [
+        "What you maintain",
+        "The blog pages in your project",
+        "WordPress, its theme, and its plugins, unless your host does it",
+      ],
       ["Plugins", "No", "More than 60,000"],
       ["Scheduled posts", "Yes", "Yes"],
-      ["Moving posts", "Imports a WordPress export. Exports JSON and images", "Exports a WordPress file"],
+      [
+        "Moving posts",
+        "Imports a WordPress export. Exports JSON and images",
+        "Exports a WordPress file",
+      ],
       ["Self-hosting", ourLicense, "On any host with PHP and MySQL or MariaDB"],
-      ["Price", ourPrice, "The software is free and you pay for hosting. WordPress.com is $4 to $45 a month, billed yearly"],
+      [
+        "Price",
+        ourPrice,
+        "The software is free and you pay for hosting. WordPress.com is $4 to $45 a month, billed yearly",
+      ],
     ],
     price:
       "On paper, WordPress is cheaper. The real cost is time: updates, backups, security, and a theme that matches the main site. If you already do that for a client, a blog on the same install may cost you nothing extra.",
     sources: [
       ["WordPress.com pricing", "https://wordpress.com/pricing/"],
-      ["WordPress REST API", "https://developer.wordpress.org/rest-api/reference/"],
+      [
+        "WordPress REST API",
+        "https://developer.wordpress.org/rest-api/reference/",
+      ],
       ["WordPress requirements", "https://wordpress.org/about/requirements/"],
     ],
   },
@@ -191,20 +264,28 @@ export const COMPARISONS: Comparison[] = [
     ],
     us: [
       "You invite many clients, and paying per person would add up.",
-      "You want one command that adds finished pages to an existing Next.js site.",
+      "You want one command that adds finished pages to a site that isn’t only Next.js.",
       "You’re moving posts from WordPress and need redirects.",
       "You want the source code and the option to self-host.",
     ],
     rows: [
-      ["Pages on your site", ourPages, "A Next.js starter kit, or build them with its JavaScript SDK"],
+      [
+        "Pages on your site",
+        ourPages,
+        "A Next.js starter kit, or build them with its JavaScript SDK",
+      ],
       ["How you pay", "Per account, with clients included", "Per user"],
-      ["Free plan", "Free while the beta runs", "Yes, with a credit line on each post"],
+      [
+        "Free plan",
+        "Everything is free until paid plans open",
+        "Yes, with a credit line on each post",
+      ],
       ["React components in posts", "No", "Yes"],
       ["Source code", ourLicense, "We couldn’t find a self-hosted version"],
       ["Price", ourPrice, "$16 per user a month"],
     ],
     price:
-      "For one or two people, Wisp costs less than BlogStax will after the beta. At seven or more paid users it costs more than our Agency plan, which includes 50 people.",
+      "For one or two people, Wisp costs less than BlogStax will when paid plans open. At seven or more paid users it costs more than our Agency plan, which includes 50 people.",
     sources: [
       ["Wisp pricing", "https://www.wisp.blog/pricing"],
       ["Wisp docs", "https://www.wisp.blog/docs"],
@@ -233,9 +314,17 @@ export const COMPARISONS: Comparison[] = [
     rows: [
       ["Pages on your site", ourPages, "You build them"],
       ["Content types", "Blog posts and tags", "Anything you define"],
-      ["Roles without paying", "All of them, during the beta", "Administrator and Viewer"],
+      [
+        "Roles without paying",
+        "All of them, until paid plans open",
+        "Administrator and Viewer",
+      ],
       ["Scheduled posts", "Yes", "Scheduled drafts on Growth and above"],
-      ["Self-hosting", ourLicense, "The editor can be self-hosted. Content stays in Sanity’s cloud"],
+      [
+        "Self-hosting",
+        ourLicense,
+        "The editor can be self-hosted. Content stays in Sanity’s cloud",
+      ],
       ["Price", ourPrice, "Free plan, then $15 a month per person"],
     ],
     price:
@@ -243,7 +332,10 @@ export const COMPARISONS: Comparison[] = [
     sources: [
       ["Sanity pricing", "https://www.sanity.io/pricing"],
       ["Sanity Studio", "https://www.sanity.io/content-studio"],
-      ["Self-hosting Sanity", "https://www.sanity.io/glossary/self-hosting-software-and-content-infrastructure"],
+      [
+        "Self-hosting Sanity",
+        "https://www.sanity.io/glossary/self-hosting-software-and-content-infrastructure",
+      ],
     ],
   },
 ];

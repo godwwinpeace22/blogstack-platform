@@ -1,0 +1,19 @@
+---
+import BlogLayout from "../../layouts/BlogLayout.astro";
+import { BLOG_URL, formatDate, listPosts } from "../../lib/blog.js";
+export const prerender = false;
+
+const posts = await listPosts();
+Astro.response.headers.set("Cache-Control", "public, max-age=0, s-maxage=60");
+---
+
+<BlogLayout title="Blog" canonical={BLOG_URL}>
+  <h1>Blog</h1>
+  {posts.map((post) => (
+    <article>
+      <h2><a href={"/blog/" + post.slug}>{post.title}</a></h2>
+      <p class="date">{formatDate(post.publishedAt)}</p>
+      <p>{post.excerpt}</p>
+    </article>
+  ))}
+</BlogLayout>

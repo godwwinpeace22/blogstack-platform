@@ -9,7 +9,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import postcss from "postcss";
@@ -123,9 +123,26 @@ templates["blogstax.css"] = { ts: css, jsName: "blogstax.css", js: css };
 
 mkdirSync(dist, { recursive: true });
 cpSync(join(root, "src/cli.mjs"), join(dist, "cli.mjs"));
+// Copied as they are: the same files appear in the website's guides.
+const frameworks = {};
+for (const id of readdirSync(join(root, "frameworks"))) {
+  const folder = join(root, "frameworks", id);
+  frameworks[id] = Object.fromEntries(
+    walk(folder)
+      .sort()
+      .map((file) => [
+        relative(folder, file).split(sep).join("/"),
+        readFileSync(file, "utf8"),
+      ]),
+  );
+}
 writeFileSync(
   join(dist, "templates.mjs"),
-  "export default " + JSON.stringify(templates, null, 1) + ";\n",
+  "export default " +
+    JSON.stringify(templates, null, 1) +
+    ";\nexport const frameworks = " +
+    JSON.stringify(frameworks, null, 1) +
+    ";\n",
 );
 // Served by the component registry until the package is published to npm.
 if (process.argv.includes("--pack")) {

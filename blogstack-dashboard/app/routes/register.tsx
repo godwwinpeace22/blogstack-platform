@@ -94,7 +94,7 @@ function RegisterPage() {
               ? "Create an account to join the invited workspace."
               : import.meta.env.VITE_DEPLOYMENT_MODE === "self_hosted"
                 ? "Create your self-hosted workspace. No BlogStax subscription required."
-                : "Free during the founding beta. No card required."}
+                : "Free until paid plans open. No card needed."}
           </CardDescription>
         </CardHeader>
         <CardContent>

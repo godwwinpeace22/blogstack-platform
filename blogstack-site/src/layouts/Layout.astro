@@ -9,7 +9,7 @@ interface Props {
 }
 
 const {
-  title = "BlogStax — Add a complete blog to any website",
+  title = "BlogStax | Add a blog to a website you already have",
   description = "A complete blog for your personal website, company publication or client projects. Native components, a hosted editor, SEO, analytics and AI assistance.",
   ogImage = "/og-blogstax.png",
   canonicalUrl = Astro.url.href,
@@ -44,7 +44,7 @@ const socialImage = new URL(ogImage, Astro.site || Astro.url.origin).href;
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="BlogStax. Good ideas. Your own website." />
+    <meta property="og:image:alt" content="BlogStax. Give clients a blog inside the site you built." />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -52,6 +52,7 @@ const socialImage = new URL(ogImage, Astro.site || Astro.url.origin).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
 
+    <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/fonts/fonts.css" />
 
     <style is:global>
@@ -69,9 +70,8 @@ const socialImage = new URL(ogImage, Astro.site || Astro.url.origin).href;
         --accent-dim: #c8df27;
         --accent-subtle: rgba(232, 255, 71, 0.08);
         --accent-subtle-2: rgba(232, 255, 71, 0.04);
-        --mono: "DM Mono", monospace;
-        --serif: "Instrument Serif", serif;
-        --sans: "Geist", sans-serif;
+        --code: "DM Mono", ui-monospace, monospace;
+        --sans: "Schibsted Grotesk", system-ui, sans-serif;
         --color-bg: var(--bg);
         --color-surface: var(--surface);
         --color-border: var(--border);
@@ -81,7 +81,6 @@ const socialImage = new URL(ogImage, Astro.site || Astro.url.origin).href;
         --color-accent-light: var(--accent-dim);
         --color-success: #22c55e;
         --font-sans: var(--sans);
-        --font-mono: var(--mono);
       }
 
       *,
@@ -134,9 +133,16 @@ const socialImage = new URL(ogImage, Astro.site || Astro.url.origin).href;
         display: block;
       }
 
+      button,
+      input,
+      textarea,
+      select {
+        font-family: inherit;
+      }
+
       code,
       pre {
-        font-family: var(--font-mono);
+        font-family: var(--code);
       }
 
       /* Scrollbar */

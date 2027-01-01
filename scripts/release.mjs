@@ -45,23 +45,56 @@ function run(command, args, { cwd = root, env = {}, remote = false } = {}) {
     );
 }
 const npm = (...args) => run("npm", args);
-/** Uses the account selected in .launch/settings.json. Output may be captured. */
-function cloudflare(args, options = {}) {
-  run(process.execPath, ["scripts/launch.mjs", "cloudflare", ...args], {
-    remote: true,
-    ...options,
+/**
+ * Runs Wrangler with the account selected in .launch/settings.json. When
+ * Cloudflare says there were too many requests, waits as long as it asks and
+ * tries again. Every step is safe to repeat.
+ */
+function wrangler(args, { env = {}, stdio }) {
+  for (let attempt = 1; ; attempt++) {
+    const result = spawnSync(
+      process.execPath,
+      ["scripts/launch.mjs", "cloudflare", ...args],
+      { cwd: root, encoding: "utf8", stdio, env: { ...process.env, ...env } },
+    );
+    if (result.error) fail(result.error.message);
+    const output = (result.stdout ?? "") + (result.stderr ?? "");
+    const limited = /429 Too Many Requests|retryAfterMs/i.test(output);
+    if (result.status === 0 || !limited || attempt === 4) return result;
+    const asked = Number(/"?retryAfterMs"?:\s*(\d+)/.exec(output)?.[1]);
+    const wait = Math.min(asked || 300_000, 900_000) + 5000;
+    console.log(
+      "    Cloudflare asked us to slow down. Trying again in " +
+        Math.ceil(wait / 60_000) +
+        " minute(s). Leave this window open.",
+    );
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, wait);
+  }
+}
+function cloudflare(args, { env } = {}) {
+  if (dry) {
+    console.log("    would run: wrangler " + args.join(" "));
+    return;
+  }
+  const result = wrangler(args, {
+    env,
+    stdio: ["inherit", "inherit", "pipe"],
   });
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.status !== 0)
+    fail(
+      "wrangler " +
+        args.slice(0, 3).join(" ") +
+        " failed. Fix the problem above and run this command again.",
+    );
 }
 function query(sql) {
-  const result = spawnSync(
-    process.execPath,
+  const result = wrangler(
     [
-      "scripts/launch.mjs",
-      "cloudflare",
       ...["d1", "execute", "MAIN_DB", "--remote", "--json"],
       ...["--config", APP, "--command", sql],
     ],
-    { cwd: root, encoding: "utf8" },
+    { stdio: "pipe" },
   );
   if (result.status !== 0)
     fail("Database query failed.\n" + (result.stderr || result.stdout));
@@ -108,6 +141,9 @@ console.log(
 
 step("Check the Cloudflare login");
 cloudflare(["whoami"]);
+
+step("Install any new packages");
+npm("install", "--no-audit", "--no-fund");
 
 step("Build everything before changing anything live");
 npm("run", "build:packages");
@@ -161,7 +197,7 @@ cloudflare(
   { env: { CI: "true" } },
 );
 
-step("Turn on the free beta");
+step("Keep access free");
 const beta =
   "UPDATE deployment_settings SET beta=1 WHERE id=1 AND mode='hosted' AND beta=0";
 if (dry) console.log("    would run: " + beta);
@@ -192,14 +228,19 @@ else {
     column + "=replace(" + column + ",'BlogStack','BlogStax')";
   const note = [
     "BlogStax is currently in private preview. Public signup and paid checkout will open after the remaining launch checks are complete.",
+    "BlogStax is free until paid plans open. You can join without a card.",
     "BlogStax is free during the founding beta. You can join without a card.",
   ];
   const current = (column) =>
     column +
-    "=replace(replace(" +
+    "=replace(replace(replace(" +
     column +
     ",'BlogStack','BlogStax'),'" +
     note[0] +
+    "','" +
+    note[1] +
+    "'),'" +
+    note[2] +
     "','" +
     note[1] +
     "')";
@@ -263,12 +304,13 @@ step("Check the live sites");
 if (dry) console.log("    would check the public addresses");
 else {
   const checks = [
-    ["https://blogstax.dev/", "Copy the install command"],
+    ["https://blogstax.dev/", "run it in your website’s folder"],
     ["https://blogstax.dev/pricing/", "Then priced per agency"],
     ["https://blogstax.dev/blog/introducing-blogstax/", "WordPress import"],
     ["https://blogstax.dev/compare/hyvor-blogs/", "Side by side"],
     ["https://blogstax.dev/blog/add-a-blog-to-astro/", "Add the article page"],
     ["https://docs.blogstax.dev/docs/wordpress", "Import from WordPress"],
+    ["https://docs.blogstax.dev/docs/mcp", "Write from your AI tool"],
     ["https://registry.blogstax.dev/downloads/" + installer, ""],
     ["https://app.blogstax.dev/health", '"ok":true'],
     ["https://app.blogstax.dev/public/plans", '"monthly":99'],
@@ -277,7 +319,11 @@ else {
   const broken = [];
   for (const [url, expected] of checks) {
     let ok = false;
-    for (let attempt = 0; attempt < 6 && !ok; attempt++) {
+    for (
+      let attempt = 0;
+      attempt < 6 && !ok;
+      attempt++
+    ) {
       if (attempt) await new Promise((done) => setTimeout(done, 5000));
       ok = await fetch(url, { headers: { accept: "text/html,*/*" } })
         .then(async (r) => r.ok && (await r.text()).includes(expected))
@@ -292,5 +338,5 @@ else {
 console.log(
   dry
     ? "\nDry run finished. Nothing live changed."
-    : "\nDone. The founding beta is open at https://app.blogstax.dev/register",
+    : "\nDone. Signup is open at https://app.blogstax.dev/register",
 );

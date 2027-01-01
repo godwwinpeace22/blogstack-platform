@@ -8,17 +8,29 @@ tags: ["guide"]
 
 Nuxt Content works well for docs and blogs written in Markdown. If the person writing is a client who has never opened a repository, they need an editor instead.
 
-This guide adds a `/blog` to an existing Nuxt site. Posts come from BlogStax and render on the server, in your own Vue components.
+This guide adds a `/blog` to an existing Nuxt site. Posts come from BlogStax and render on the server, inside your own layout.
 
 ## Before you start
 
-You need a BlogStax account, which is free during the founding beta and doesn’t need a card.
+You need a BlogStax account. It’s free, and you don’t need a card.
 
 1. [Sign up](https://app.blogstax.dev/register) and create a blog. Note its **slug**.
 2. In the blog’s settings, set the website blog URL to `https://example.com/blog`, using your own domain.
 3. Publish one post, so you have something to look at.
 
 Published posts are public, so the code below doesn’t need an API key.
+
+## The quick way
+
+Run this in your website’s folder. Your dashboard has the same command with your details filled in.
+
+```sh
+npx --yes https://registry.blogstax.dev/downloads/blogstax-0.2.0.tgz add --project your-blog --site https://example.com
+```
+
+It adds the files below, never replaces one of yours, and tells you what’s left to do. It works with Nuxt 3 and 4.
+
+Would you rather do it by hand, or see what it adds? Here’s every file.
 
 Tested with Nuxt 4.7. In a Nuxt 3 project, leave out the leading `app/` from the paths.
 
@@ -44,6 +56,8 @@ Create `app/pages/blog/index.vue`:
 
 ```vue
 <script setup lang="ts">
+import "~/assets/blog.css";
+
 const { data: posts, error } = await useFetch(BLOG_API + "/posts?limit=100", {
   key: "blog-posts",
   // Keep only what the list shows.
@@ -65,16 +79,16 @@ useHead({
 </script>
 
 <template>
-  <main>
+  <div class="blog">
     <h1>Blog</h1>
     <article v-for="post in posts" :key="post.slug">
       <h2>
         <NuxtLink :to="'/blog/' + post.slug">{{ post.title }}</NuxtLink>
       </h2>
-      <p>{{ formatBlogDate(post.publishedAt) }}</p>
+      <p class="date">{{ formatBlogDate(post.publishedAt) }}</p>
       <p>{{ post.excerpt }}</p>
     </article>
-  </main>
+  </div>
 </template>
 ```
 
@@ -84,6 +98,8 @@ Create `app/pages/blog/[slug].vue`:
 
 ```vue
 <script setup lang="ts">
+import "~/assets/blog.css";
+
 const slug = String(useRoute().params.slug);
 const { data: post, error } = await useFetch<any>(
   BLOG_API + "/posts/" + encodeURIComponent(slug),
@@ -109,15 +125,85 @@ useHead({ link: [{ rel: "canonical", href: post.value.canonicalUrl }] });
 </script>
 
 <template>
-  <main>
+  <div class="blog">
     <h1>{{ post.title }}</h1>
-    <p>{{ post.author.name }}, {{ formatBlogDate(post.publishedAt) }}</p>
+    <p class="date">{{ post.author.name }}, {{ formatBlogDate(post.publishedAt) }}</p>
     <div v-html="post.renderedHtml" />
-  </main>
+  </div>
 </template>
 ```
 
-BlogStax cleans the article HTML before it’s published, so `v-html` is safe here. Scoped styles don’t reach that HTML, so style it with `:deep()` or your main stylesheet.
+BlogStax cleans the article HTML before it’s published, so `v-html` is safe here. 
+
+Create `app/assets/blog.css`:
+
+```css
+.blog {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  line-height: 1.7;
+}
+.blog h1,
+.blog h2,
+.blog h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.blog h1 {
+  margin: 0 0 1rem;
+  font-size: 2.25em;
+  font-weight: 700;
+}
+.blog h2,
+.blog h3 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+.blog h3 {
+  font-size: 1.2em;
+}
+.blog p,
+.blog ul,
+.blog ol,
+.blog pre,
+.blog figure,
+.blog blockquote {
+  margin: 0 0 1.25rem;
+}
+.blog ul,
+.blog ol {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+.blog ol {
+  list-style: decimal;
+}
+.blog p a,
+.blog li a {
+  text-decoration: underline;
+}
+.blog .date {
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+.blog img {
+  max-width: 100%;
+  height: auto;
+}
+.blog pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+.blog blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid;
+}
+```
+
+Change it as you like. Your site’s own fonts and colors still apply.
 
 If your site had no `pages` folder before this, make sure `app/app.vue` contains `<NuxtPage />`.
 

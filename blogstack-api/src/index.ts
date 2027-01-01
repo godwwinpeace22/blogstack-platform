@@ -10,6 +10,7 @@ import { runLifecycle } from "./lib/lifecycle.js";
 import { drainJobs, processJob } from "./lib/jobs.js";
 import { enqueueDuePosts } from "./lib/publish.js";
 import { requireAuth } from "./middleware/auth.js";
+import { mcpHandler } from "./routes/mcp.js";
 import { dashboardResponse } from "./lib/dashboard.js";
 import accounts from "./routes/accounts.js";
 import projects from "./routes/projects.js";
@@ -107,7 +108,7 @@ app.use("*", async (c, next) => {
           .first());
       if (mode === "closed" || (!pilots.includes(email) && !invited)) {
         const message = full
-          ? "The founding beta is full right now. Email hello@boldlaunchstudio.com to join the waiting list."
+          ? "New signups are paused right now. Email hello@boldlaunchstudio.com and we’ll tell you when they reopen."
           : "Signups are currently limited to invited pilot accounts.";
         return c.json(
           {
@@ -155,6 +156,8 @@ app.route("/public", publicRoutes);
 app.route("/projects", features);
 app.route("/", billing);
 app.route("/", operations);
+// Calls the routes above with the same key, so every rule applies equally.
+app.all("/mcp", mcpHandler(app));
 app.all("/projects/:projectId/webhooks/*", requireAuth, (c) =>
   c.json(
     {

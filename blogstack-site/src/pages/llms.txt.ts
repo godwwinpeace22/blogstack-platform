@@ -1,10 +1,10 @@
 import type { APIRoute } from "astro";
-import { DOCS_URL, STARTER_URL, SOURCE_URL } from "../lib/site";
+import { DOCS_URL, SOURCE_URL } from "../lib/site";
 export const GET: APIRoute = () =>
   new Response(
     [
       "# BlogStax",
-      "> For agencies and freelancers: add a blog to a client's existing website and give the client a hosted editor. Free during the founding beta.",
+      "> For agencies and freelancers: add a blog to a client's existing website and give the client a hosted editor. Free until paid plans open.",
       "",
       "## Integration",
       "- Quickstart: " + DOCS_URL + "/docs/quickstart",
@@ -13,7 +13,10 @@ export const GET: APIRoute = () =>
       "- Complete MIT source: " + SOURCE_URL,
       "- Public SDK: " + DOCS_URL + "/docs/sdk",
       "- Editable components: " + DOCS_URL + "/docs/components",
-      "- Next.js source starter: " + STARTER_URL,
+      "- One command installs on Next.js, Astro, SvelteKit, Nuxt, React Router and PHP: " +
+        DOCS_URL +
+        "/docs/quickstart",
+      "- MCP server for writing from an AI tool: " + DOCS_URL + "/docs/mcp",
       "- Guides for Next.js, Astro, SvelteKit, Nuxt, React Router and PHP: https://blogstax.dev/blog",
       "- Comparisons with other blog tools: https://blogstax.dev/compare",
       "",
@@ -23,7 +26,7 @@ export const GET: APIRoute = () =>
       "- Publishing AI assistants: " + DOCS_URL + "/docs/agents",
       "",
       "## Important boundaries",
-      "The complete reference integration uses Next.js App Router. The public client is framework independent.",
+      "Other frameworks can use the public JSON API or the JavaScript SDK.",
       "Public reads need a project slug, not a private management key.",
       "The complete MIT platform can run in the operator's own Cloudflare account. It needs the operator's own provider resources and email configuration, without a BlogStax Cloud subscription or Polar setup.",
       "The blog frontend also runs on Node.js. A Docker/VPS backend runtime is not included.",

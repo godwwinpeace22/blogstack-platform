@@ -1,0 +1,21 @@
+---
+import BlogLayout from "../../layouts/BlogLayout.astro";
+import { formatDate, getPost } from "../../lib/blog.js";
+export const prerender = false;
+
+const post = await getPost(Astro.params.slug);
+if (!post) return new Response("Article not found", { status: 404 });
+Astro.response.headers.set("Cache-Control", "public, max-age=0, s-maxage=60");
+---
+
+<BlogLayout
+  title={post.seoTitle || post.title}
+  description={post.seoDescription || post.excerpt}
+  canonical={post.canonicalUrl}
+  image={post.coverImage}
+  noIndex={post.noIndex}
+>
+  <h1>{post.title}</h1>
+  <p class="date">{post.author.name}, {formatDate(post.publishedAt)}</p>
+  <div set:html={post.renderedHtml} />
+</BlogLayout>
