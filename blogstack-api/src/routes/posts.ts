@@ -10,6 +10,7 @@ import {
 import { pagination, encodeCursor } from "../lib/pagination.js";
 import {
   articleFields,
+  assertEditableSchedule,
   getDraft,
   saveDraft,
   serializeDraft,
@@ -17,9 +18,10 @@ import {
   type DraftRow,
 } from "../lib/drafts.js";
 import { slugify } from "../lib/slugify.js";
+import { publishPost, schedulePost } from "../lib/publish.js";
 import { renderBlockNote } from "../lib/render.js";
 import { notifyJob } from "../lib/jobs.js";
-import { projectBlogUrl, refreshInternalLinks } from "../lib/links.js";
+import { refreshInternalLinks } from "../lib/links.js";
 import type { HonoEnv, DbPost } from "../types.js";
 
 const app = new Hono<HonoEnv>();
@@ -36,7 +38,7 @@ app.get("/:projectId/posts", requireAuth, async (c) => {
     q = c.req.query("q"),
     tag = c.req.query("tag");
   if (status) {
-    if (!["draft", "published"].includes(status))
+    if (!["draft", "published", "scheduled"].includes(status))
       throw new HTTPException(400, { message: "Invalid post status" });
     conditions.push("p.status=?");
     values.push(status);
@@ -94,18 +96,20 @@ app.post(
   requireAuth,
   zValidator(
     "json",
-    articleFields
-      .partial()
-      .extend({ title: z.string().trim().min(1).max(500) }),
+    articleFields.partial().extend({
+      title: z.string().trim().min(1).max(500),
+      // Keeps an imported article's original date when it is published.
+      originalPublishedAt: z.number().int().positive().optional(),
+    }),
   ),
   async (c) => {
     const projectId = c.req.param("projectId");
+    const data = c.req.valid("json");
     assertProjectRole(
       await getEffectiveProjectRole(c.env.MAIN_DB, c.var.userId, projectId),
-      "writer",
+      data.originalPublishedAt ? "editor" : "writer",
     );
-    const data = c.req.valid("json"),
-      id = crypto.randomUUID(),
+    const id = crypto.randomUUID(),
       now = Math.floor(Date.now() / 1000);
     const base = data.slug || slugify(data.title) || "untitled";
     let slug = base,
@@ -121,7 +125,7 @@ app.post(
     await validateTags(c.env, projectId, data.tagIds ?? []);
     await c.env.MAIN_DB.batch([
       c.env.MAIN_DB.prepare(
-        "INSERT INTO posts(id,project_id,title,slug,content,author_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)",
+        "INSERT INTO posts(id,project_id,title,slug,content,author_id,created_at,updated_at,published_at) VALUES(?,?,?,?,?,?,?,?,?)",
       ).bind(
         id,
         projectId,
@@ -131,6 +135,9 @@ app.post(
         c.var.userId,
         now,
         now,
+        data.originalPublishedAt
+          ? Math.min(data.originalPublishedAt, now)
+          : null,
       ),
       c.env.MAIN_DB.prepare(
         "UPDATE post_drafts SET excerpt=?,cover_image=?,seo_title=?,seo_description=?,canonical_url=?,no_index=?,primary_keyword=?,tag_ids=? WHERE post_id=?",
@@ -208,6 +215,7 @@ app.patch(
       throw new HTTPException(403, {
         message: "Writers can edit their own posts only",
       });
+    assertEditableSchedule(role, post.status);
     const { revision, ...changes } = c.req.valid("json");
     return c.json(
       serializeDraft(post, await saveDraft(c.env, post, changes, revision)),
@@ -220,88 +228,19 @@ app.post("/:projectId/posts/:postId/publish", requireAuth, async (c) => {
     await getEffectiveProjectRole(c.env.MAIN_DB, c.var.userId, projectId),
     "editor",
   );
-  const post = await c.env.MAIN_DB.prepare(
-    "SELECT * FROM posts WHERE id=? AND project_id=?",
-  )
-    .bind(postId, projectId)
-    .first<DbPost>();
-  const draft = await getDraft(c.env, postId, projectId);
-  if (!post || !draft)
-    throw new HTTPException(404, { message: "Post not found" });
   const raw = await c.req.text();
   const body = raw
     ? z.object({ revision: z.number().int().positive() }).parse(JSON.parse(raw))
     : null;
-  if (body && body.revision !== draft.revision)
-    throw new HTTPException(409, {
-      message: "The draft changed before publishing",
-    });
-  // Render before touching the publication. The compare-and-swap below also
-  // protects against saves that complete while rendering is in flight.
-  const project = await c.env.MAIN_DB.prepare(
-    "SELECT settings FROM projects WHERE id=?",
-  )
-    .bind(projectId)
-    .first<{ settings: string }>();
-  if (!projectBlogUrl(project?.settings ?? null))
-    throw new HTTPException(409, {
-      message: "Set the website blog URL in project settings before publishing",
-    });
-  const rendered = await renderBlockNote(draft.content);
-  await validateTags(c.env, projectId, JSON.parse(draft.tag_ids));
-  const now = Math.floor(Date.now() / 1000);
-  const statements = [
-    c.env.MAIN_DB.prepare(
-      "UPDATE posts SET title=?,slug=?,content=?,rendered_html=?,excerpt=?,cover_image=?,seo_title=?,seo_description=?,canonical_url=?,no_index=?,primary_keyword=?,status='published',ever_published=1,published_revision=?,published_at=COALESCE(published_at,?),scheduled_at=NULL,updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM post_drafts WHERE post_id=? AND revision=?)",
-    ).bind(
-      draft.title,
-      draft.slug,
-      draft.content,
-      rendered,
-      draft.excerpt,
-      draft.cover_image,
-      draft.seo_title,
-      draft.seo_description,
-      draft.canonical_url,
-      draft.no_index,
-      draft.primary_keyword,
-      draft.revision,
-      now,
-      now,
-      postId,
-      postId,
-      draft.revision,
-    ),
-    c.env.MAIN_DB.prepare(
-      "DELETE FROM post_tags WHERE post_id=? AND EXISTS(SELECT 1 FROM posts WHERE id=? AND published_revision=?)",
-    ).bind(postId, postId, draft.revision),
-    c.env.MAIN_DB.prepare(
-      "INSERT OR IGNORE INTO background_jobs(id,kind,payload) SELECT ?,\'index_post\',? WHERE EXISTS(SELECT 1 FROM posts WHERE id=? AND published_revision=?)",
-    ).bind(
-      "index:" + postId + ":" + draft.revision,
-      JSON.stringify({ postId }),
-      postId,
-      draft.revision,
-    ),
-    ...JSON.parse(draft.tag_ids).map((id: string) =>
-      c.env.MAIN_DB.prepare(
-        "INSERT OR IGNORE INTO post_tags(post_id,tag_id) SELECT ?,? WHERE EXISTS(SELECT 1 FROM posts WHERE id=? AND published_revision=?)",
-      ).bind(postId, id, postId, draft.revision),
-    ),
-  ];
-  const result = await c.env.MAIN_DB.batch(statements);
-  if (!result[0]?.meta.changes)
-    throw new HTTPException(409, {
-      message: "The draft changed before publishing",
-    });
-  const updated = await c.env.MAIN_DB.prepare("SELECT * FROM posts WHERE id=?")
-    .bind(postId)
-    .first<DbPost>();
-  // Indexing derives from the committed publication, never an unpublished draft.
-  c.executionCtx.waitUntil(
-    notifyJob(c.env, "index:" + postId + ":" + draft.revision),
+  const { post, draft, jobId } = await publishPost(
+    c.env,
+    projectId,
+    postId,
+    body ?? {},
   );
-  return c.json(serializeDraft(updated!, draft));
+  // Indexing derives from the committed publication, never an unpublished draft.
+  c.executionCtx.waitUntil(notifyJob(c.env, jobId));
+  return c.json(serializeDraft(post, draft));
 });
 app.post("/:projectId/posts/:postId/unpublish", requireAuth, async (c) => {
   const { projectId, postId } = c.req.param();
@@ -404,20 +343,31 @@ app.post("/:projectId/posts/:postId/duplicate", requireAuth, async (c) => {
     201,
   );
 });
-app.post("/:projectId/posts/:postId/schedule", requireAuth, async (c) => {
-  const { projectId, postId } = c.req.param();
-  assertProjectRole(
-    await getEffectiveProjectRole(c.env.MAIN_DB, c.var.userId, projectId),
-    "editor",
-  );
-  if (!(await getDraft(c.env, postId, projectId)))
-    throw new HTTPException(404, { message: "Post not found" });
-  return c.json(
-    {
-      error: "Scheduled publishing is not available in this release",
-      code: "FEATURE_UNAVAILABLE",
-    },
-    409,
-  );
-});
+app.post(
+  "/:projectId/posts/:postId/schedule",
+  requireAuth,
+  zValidator(
+    "json",
+    z.object({
+      scheduledAt: z.number().int().positive(),
+      revision: z.number().int().positive().optional(),
+    }),
+  ),
+  async (c) => {
+    const { projectId, postId } = c.req.param();
+    assertProjectRole(
+      await getEffectiveProjectRole(c.env.MAIN_DB, c.var.userId, projectId),
+      "editor",
+    );
+    const { scheduledAt, revision } = c.req.valid("json");
+    const { post, draft } = await schedulePost(
+      c.env,
+      projectId,
+      postId,
+      scheduledAt,
+      revision,
+    );
+    return c.json(serializeDraft(post, draft));
+  },
+);
 export default app;

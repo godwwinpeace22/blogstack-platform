@@ -67,6 +67,13 @@ export function fixture() {
     },
     MEDIA: {
       head: async (key: string) => objects.get(key) ?? null,
+      put: async (
+        key: string,
+        value: ArrayBuffer,
+        options?: { httpMetadata?: { contentType?: string } },
+      ) => {
+        objects.set(key, { size: value.byteLength, ...options });
+      },
       delete: async (key: string) => {
         objects.delete(key);
       },

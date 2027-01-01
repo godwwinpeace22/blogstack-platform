@@ -49,6 +49,10 @@ export async function processJob(env: Bindings, id: string): Promise<void> {
         .bind(payload.postId)
         .first<import("../types.js").DbPost>();
       if (post) await indexPostLinks(env, post);
+    } else if (job.kind === "publish_scheduled") {
+      const { publishScheduled } = await import("./publish.js");
+      const indexJob = await publishScheduled(env, payload);
+      if (indexJob) await notifyJob(env, indexJob);
     } else if (job.kind === "link_scan") {
       const { processLinkScan } = await import("./links.js");
       const more = await processLinkScan(env, payload.scanId);
@@ -103,6 +107,11 @@ export async function processJob(env: Bindings, id: string): Promise<void> {
         id,
       )
       .run();
+    if (terminal && job.kind === "publish_scheduled") {
+      const { abandonSchedule } = await import("./publish.js");
+      const payload = JSON.parse(job.payload);
+      await abandonSchedule(env, payload.postId, payload.scheduledAt);
+    }
     if (terminal && job.kind === "link_scan") {
       await env.MAIN_DB.prepare(
         "UPDATE link_checks SET status='failed',error='Link checking failed. Try another scan.',completed_at=unixepoch() WHERE id=? AND status IN ('queued','running')",
@@ -131,8 +140,9 @@ export async function processJob(env: Bindings, id: string): Promise<void> {
   }
 }
 export async function drainJobs(env: Bindings) {
+  // Scheduled posts have a promised time, so they never wait behind a backlog.
   const jobs = await env.MAIN_DB.prepare(
-    "SELECT id FROM background_jobs WHERE available_at<=unixepoch() AND (status='pending' OR (status='running' AND lease_until<unixepoch())) ORDER BY created_at LIMIT 20",
+    "SELECT id FROM background_jobs WHERE available_at<=unixepoch() AND (status='pending' OR (status='running' AND lease_until<unixepoch())) ORDER BY kind='publish_scheduled' DESC,created_at LIMIT 20",
   ).all<{ id: string }>();
   await Promise.allSettled(jobs.results.map((j) => notifyJob(env, j.id)));
   // Match the one-job queue consumer and bound fallback network/DB work.

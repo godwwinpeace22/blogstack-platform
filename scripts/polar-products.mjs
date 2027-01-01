@@ -1,5 +1,5 @@
 import { createPolar } from "@polar-sh/sdk/2026-10";
-import { PLANS } from "@blogstack/core";
+import { LISTED_PLANS, PLANS } from "@blogstack/core";
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 const apply = process.argv.includes("--apply");
@@ -19,18 +19,21 @@ if (
   throw new Error(
     "Live catalog preparation requires production configuration with checkout explicitly disabled",
   );
-const specifications = Object.entries(PLANS).flatMap(([plan, p]) =>
-  ["month", "year"].map((interval) => ({
-    plan,
-    interval,
-    name:
-      "BlogStack " +
-      p.name +
-      " · " +
-      (interval === "month" ? "monthly" : "annual"),
-    amount: 100 * (interval === "month" ? p.monthly : p.annual),
-    key: "POLAR_PRODUCT_" + plan.toUpperCase() + "_" + interval.toUpperCase(),
-  })),
+// launch-v1 held the retired $3/$9/$19 products. They must never be reused.
+const CATALOG_VERSION = "launch-v2";
+const specifications = LISTED_PLANS.map((plan) => [plan, PLANS[plan]]).flatMap(
+  ([plan, p]) =>
+    ["month", "year"].map((interval) => ({
+      plan,
+      interval,
+      name:
+        "BlogStax " +
+        p.name +
+        " · " +
+        (interval === "month" ? "monthly" : "annual"),
+      amount: 100 * (interval === "month" ? p.monthly : p.annual),
+      key: "POLAR_PRODUCT_" + plan.toUpperCase() + "_" + interval.toUpperCase(),
+    })),
 );
 if (!apply) {
   console.log(
@@ -65,13 +68,13 @@ for (const spec of specifications) {
     (p) =>
       p.metadata?.blogstack_plan === spec.plan &&
       p.metadata?.blogstack_interval === spec.interval &&
-      p.metadata?.blogstack_catalog === "launch-v1",
+      p.metadata?.blogstack_catalog === CATALOG_VERSION,
   );
   if (!product)
     product = await client.products.create({
       name: spec.name,
       description:
-        "Shared account subscription. See https://blogstack-site.hidden-silence-2d18.workers.dev/#pricing for allowances. No automatic overage charges.",
+        "Shared account subscription. See https://blogstax.dev/pricing for allowances. No automatic overage charges.",
       recurring_interval: spec.interval,
       recurring_interval_count: 1,
       prices: [
@@ -85,7 +88,7 @@ for (const spec of specifications) {
       metadata: {
         blogstack_plan: spec.plan,
         blogstack_interval: spec.interval,
-        blogstack_catalog: "launch-v1",
+        blogstack_catalog: CATALOG_VERSION,
       },
     });
   const price = product.prices.find((p) => p.amount_type === "fixed");
@@ -107,5 +110,6 @@ writeFileSync(
   JSON.stringify(ids, null, 2) + "\n",
 );
 console.log(
-  "Six prices verified. Configure these product IDs in API vars. Configure the signed webhook and disable portal plan changes before launch.",
+  specifications.length +
+    " prices verified. Configure these product IDs in API vars. Configure the signed webhook and disable portal plan changes before launch.",
 );

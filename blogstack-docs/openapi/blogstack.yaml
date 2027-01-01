@@ -1,19 +1,18 @@
 openapi: 3.1.0
 info:
-  title: BlogStack API
+  title: BlogStax API
   version: 0.2.0
-  description: BlogStack paid launch API. Management requires a verified session or scoped project key. Public
+  description: BlogStax paid launch API. Management requires a verified session or scoped project key. Public
     delivery uses published snapshots only. Billing and AI proposal review require a human session. Legacy
     plan labels never grant paid access.
   contact:
-    name: BlogStack Support
-    url: https://blogstack-site.hidden-silence-2d18.workers.dev
-    url: https://blogstack-site.hidden-silence-2d18.workers.dev/support
+    name: BlogStax Support
+    url: https://blogstax.dev/support
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
 servers:
-  - url: https://blogstack-app.hidden-silence-2d18.workers.dev
+  - url: https://app.blogstax.dev
     description: Production
   - url: http://localhost:8787
     description: Local development (wrangler dev)
@@ -188,8 +187,8 @@ paths:
     post:
       operationId: createProject
       summary: Create a project
-      description: Creates a blog in the selected billing account. Solo allows one blog. Studio and Growth have no
-        numerical blog cap. The first owned blog starts the 14-day Studio trial.
+      description: Creates a blog in the selected billing account. Site allows one blog and Agency ten. Blogs
+        created during the founding beta do not expire while it runs.
       tags:
         - projects
       requestBody:
@@ -908,6 +907,8 @@ paths:
           $ref: "#/components/responses/Unauthorized"
       description: " Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once.
         Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a
+        project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a
+        project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a
         project-admin session; keys cannot manage keys. Creation returns plaintext once."
     post:
       operationId: createApiKey
@@ -916,7 +917,7 @@ paths:
         Generates a new `bsk_live_` key. The `plaintext` field in the response is returned
 
         **exactly once** — it cannot be retrieved again. Store it immediately.
-         Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once.
+         Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once. Requires a project-admin session; keys cannot manage keys. Creation returns plaintext once.
       tags:
         - api-keys
       requestBody:
@@ -2044,6 +2045,87 @@ paths:
         "410":
           description: Delivery/retention ended
       security: []
+  /projects/{projectId}/posts/{postId}/schedule:
+    post:
+      operationId: post__projects_projectId_posts_postId_schedule
+      summary: Publish an unpublished article at a future time
+      tags:
+        - posts
+      description: Editors only. scheduledAt is in unix seconds, up to a year ahead. The latest saved draft is
+        published. Call unpublish to cancel.
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: *a1
+        - name: postId
+          in: path
+          required: true
+          schema: *a1
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Permission denied
+        "409":
+          description: Revision or account allowance conflict
+        "410":
+          description: Delivery/retention ended
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scheduledAt: &a4
+                  type: integer
+                revision: *a4
+  /projects/{projectId}/media/import:
+    post:
+      operationId: post__projects_projectId_media_import
+      summary: Copy a public image into the library
+      tags:
+        - media
+      description: Editors only. JPEG, PNG, GIF, WebP or AVIF up to 10 MiB from a public address.
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: *a1
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Media"
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Permission denied
+        "409":
+          description: Revision or account allowance conflict
+        "410":
+          description: Delivery/retention ended
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url: *a1
 components:
   securitySchemes:
     cookieAuth:
@@ -2113,12 +2195,13 @@ components:
         - solo
         - studio
         - growth
-      description: Shared billing-account plan. Studio/Growth have unlimited blogs. Canonical prices and allowances
-        are returned by /public/plans.
+      description: Shared billing-account plan. solo is sold as Site, studio as Agency; growth is arranged
+        individually. Canonical prices and allowances are returned by /public/plans.
     PostStatus:
       type: string
       enum:
         - draft
+        - scheduled
         - published
     AccountRole:
       type: string
@@ -2233,7 +2316,7 @@ components:
           properties:
             showAttribution: *a3
             workspaceName: *a1
-            logoUrl: &a4
+            logoUrl: &a5
               type:
                 - string
                 - "null"
@@ -2247,7 +2330,7 @@ components:
         robotsTxt:
           type: string
           nullable: true
-          description: Legacy stored preference. Preserve and configure robots in the host website; BlogStack does not
+          description: Legacy stored preference. Preserve and configure robots in the host website; BlogStax does not
             overwrite it.
         sitemapEnabled:
           type: boolean
@@ -2261,7 +2344,7 @@ components:
           description: Actual website blog URL, HTTPS except localhost. No query or fragment.
         hideAttribution: *a3
         workspaceName: *a1
-        logoUrl: *a4
+        logoUrl: *a5
         analyticsEnabled: *a3
     ProjectWithStats:
       allOf:
@@ -2336,16 +2419,15 @@ components:
           type: integer
         updatedAt:
           type: integer
-        excerpt: *a4
-        coverImage: *a4
-        seoTitle: *a4
-        seoDescription: *a4
-        canonicalUrl: *a4
+        excerpt: *a5
+        coverImage: *a5
+        seoTitle: *a5
+        seoDescription: *a5
+        canonicalUrl: *a5
         noIndex: *a3
-        primaryKeyword: *a4
-        revision: &a5
-          type: integer
-        publishedRevision: *a5
+        primaryKeyword: *a5
+        revision: *a4
+        publishedRevision: *a4
         hasUnpublishedChanges: *a3
         everPublished: *a3
         tagIds:
@@ -2387,23 +2469,23 @@ components:
           type: object
           properties:
             id: *a1
-            name: *a4
-            avatarUrl: *a4
+            name: *a5
+            avatarUrl: *a5
         tags:
           type: array
           items:
             $ref: "#/components/schemas/Tag"
-        excerpt: *a4
-        coverImage: *a4
+        excerpt: *a5
+        coverImage: *a5
         readingMinutes:
           type: integer
           minimum: 1
-        seoTitle: *a4
-        seoDescription: *a4
-        canonicalUrl: *a4
+        seoTitle: *a5
+        seoDescription: *a5
+        canonicalUrl: *a5
         noIndex: *a3
-        primaryKeyword: *a4
-        updatedAt: *a5
+        primaryKeyword: *a5
+        updatedAt: *a4
     Media:
       type: object
       required:
@@ -2424,7 +2506,7 @@ components:
         url:
           type: string
           format: uri
-          description: CDN base URL (blogstack-cdn.hidden-silence-2d18.workers.dev/{projectId}/{key})
+          description: CDN base URL (cdn.blogstax.dev/{projectId}/{key})
         filename:
           type: string
         size:
@@ -2669,13 +2751,13 @@ components:
           type: array
           items:
             type: string
-        excerpt: *a4
-        coverImage: *a4
-        seoTitle: *a4
-        seoDescription: *a4
-        canonicalUrl: *a4
+        excerpt: *a5
+        coverImage: *a5
+        seoTitle: *a5
+        seoDescription: *a5
+        canonicalUrl: *a5
         noIndex: *a3
-        primaryKeyword: *a4
+        primaryKeyword: *a5
     UpdatePostRequest:
       type: object
       properties:
@@ -2692,13 +2774,13 @@ components:
           type: array
           items:
             type: string
-        excerpt: *a4
-        coverImage: *a4
-        seoTitle: *a4
-        seoDescription: *a4
-        canonicalUrl: *a4
+        excerpt: *a5
+        coverImage: *a5
+        seoTitle: *a5
+        seoDescription: *a5
+        canonicalUrl: *a5
         noIndex: *a3
-        primaryKeyword: *a4
+        primaryKeyword: *a5
         revision:
           type: integer
           minimum: 1
@@ -2831,10 +2913,16 @@ components:
           type: string
           enum:
             - active
+            - beta
             - trialing
             - expired
             - not_started
         canWrite: *a3
+        beta: *a3
+        betaEndsAt:
+          type:
+            - integer
+            - "null"
         configured: *a3
         usage:
           type: object
@@ -2859,7 +2947,7 @@ components:
         cancelAtPeriodEnd: *a3
         hasSubscription: *a3
         hasBillingCustomer: *a3
-        providerStatus: *a4
+        providerStatus: *a5
     AgentInput:
       type: object
       required:
@@ -2893,7 +2981,7 @@ components:
           type:
             - integer
             - "null"
-        finalUrl: *a4
+        finalUrl: *a5
         checkedAt:
           type:
             - integer
@@ -2918,9 +3006,9 @@ components:
             properties:
               id: *a1
               status: *a1
-              checked: *a5
-              error: *a4
-              createdAt: *a5
+              checked: *a4
+              error: *a5
+              createdAt: *a4
               completedAt:
                 type:
                   - integer
@@ -2933,5 +3021,5 @@ components:
               id: *a1
               title: *a1
               slug: *a1
-        nextCursor: *a4
+        nextCursor: *a5
         limited: *a3

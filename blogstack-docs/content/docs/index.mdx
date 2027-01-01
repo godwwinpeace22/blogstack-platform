@@ -3,29 +3,30 @@ title: Introduction
 description: Native blog pages and a publishing workspace for personal, company and client blogs.
 ---
 
-BlogStack connects your website to a hosted publishing workspace for personal writing, company stories and client publications. Your routes, components and styles stay in your application. Authors manage content in the BlogStack dashboard.
+BlogStax connects your website to a hosted publishing workspace for personal writing, company stories and client publications. Your routes, components and styles stay in your application. Authors manage content in the BlogStax dashboard.
 
 Start with the [Next.js quickstart](/docs/quickstart), try the [AI setup guide](/docs/ai-setup), or [self-host the complete platform](/docs/self-hosting). The public JavaScript client is framework independent; the launch reference integration uses Next.js App Router.
 
 ## What ships
 
 - Editable MIT React components: blog index, article, cards, search, tags and pagination.
-- Private drafts, revision checks, preview, image uploads and explicit publish/unpublish.
+- Private drafts, preview, image uploads, and publishing now or at a scheduled time.
+- A one-command installer for Next.js and an [importer for WordPress](/docs/wordpress).
 - SEO metadata, JSON-LD, sitemap, RSS and deterministic editor findings.
 - Link health and optional cookieless page-view/link-click analytics.
 - Writing, SEO and linking assistants that prepare changes for a person to review.
 - Scoped project API keys, account teams and project-scoped client invitations.
 
-The editor package is an editable rich text primitive used by the hosted dashboard. It does not supply embedded authentication or a standalone embedded admin. Native embedded admin, collaboration, multilingual publishing, customer webhooks and scheduled publishing are deferred.
+The editor package is an editable rich text primitive used by the hosted dashboard. It does not supply embedded authentication or a standalone embedded admin. Native embedded admin, collaboration, multilingual publishing and customer webhooks are not available yet.
 
 ## Access and billing
 
 An account owns the subscription and shares allowances across its blogs. Account admins and editors can work across the account according to their role. Project invitations give access to that project only. Only the account owner manages billing.
 
-Studio and Growth have unlimited blogs with no per-blog charge. People and media storage have shared account limits. Read [plans and lifecycle](/docs/plans).
+BlogStax Cloud is free during the founding beta. An account holds up to 10 blogs, and people and media storage have shared limits. Read [plans and lifecycle](/docs/plans).
 
 Public content is retrieved by project slug without an API key. Keep private management keys on your server.
 
 ## Open source or managed
 
-The complete platform is [MIT-licensed on GitHub](https://github.com/godwwinpeace22/blogstack-platform). Self-host the dashboard, API, media and background services in your Cloudflare account, or use BlogStack Cloud for managed hosting. The self-hosted software requires no BlogStack subscription. Your own infrastructure and provider charges apply.
+The complete platform is [MIT-licensed on GitHub](https://github.com/godwwinpeace22/blogstack-platform). Self-host the dashboard, API, media and background services in your Cloudflare account, or use BlogStax Cloud for managed hosting. The self-hosted software requires no BlogStax subscription. Your own infrastructure and provider charges apply.

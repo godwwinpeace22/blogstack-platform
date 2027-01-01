@@ -3,8 +3,8 @@ import { DOCS_URL, STARTER_URL, SOURCE_URL } from "../lib/site";
 export const GET: APIRoute = () =>
   new Response(
     [
-      "# BlogStack",
-      "> Native blog pages, a hosted publishing workspace, SEO, link analytics and reviewable AI for personal, company and client publications.",
+      "# BlogStax",
+      "> For agencies and freelancers: add a blog to a client's existing website and give the client a hosted editor. Free during the founding beta.",
       "",
       "## Integration",
       "- Quickstart: " + DOCS_URL + "/docs/quickstart",
@@ -23,7 +23,7 @@ export const GET: APIRoute = () =>
       "## Important boundaries",
       "The complete reference integration uses Next.js App Router. The public client is framework independent.",
       "Public reads need a project slug, not a private management key.",
-      "The complete MIT platform can run in the operator's own Cloudflare account. It needs the operator's own provider resources and email configuration, without a BlogStack Cloud subscription or Polar setup.",
+      "The complete MIT platform can run in the operator's own Cloudflare account. It needs the operator's own provider resources and email configuration, without a BlogStax Cloud subscription or Polar setup.",
       "The blog frontend also runs on Node.js. A Docker/VPS backend runtime is not included.",
       "Preserve existing routes, configuration and SEO. Obtain the website owner's approval before deploying or changing external services.",
     ].join("\n"),

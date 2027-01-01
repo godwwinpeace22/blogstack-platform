@@ -2,6 +2,7 @@ import * as React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@blogstack/ui";
 import {
+  LISTED_PLANS,
   PLANS as CATALOG,
   type Plan,
   type BillingInterval,
@@ -102,28 +103,38 @@ export function BillingPanel() {
                 ? "Self-hosted workspace"
                 : data.internalAccess
                   ? "Internal demo workspace"
-                  : "Your subscription"
+                  : data.beta
+                    ? "Founding beta"
+                    : "Your subscription"
             }
           >
             <div className="flex flex-wrap justify-between gap-4">
               <div>
                 <p className="font-medium">
                   {data.selfHosted
-                    ? "Your infrastructure · no BlogStack subscription"
-                    : CATALOG[data.plan].name +
-                      " · " +
-                      data.status.replace("_", " ")}
+                    ? "Your infrastructure · no BlogStax subscription"
+                    : data.beta
+                      ? "Free while the founding beta runs"
+                      : CATALOG[data.plan].name +
+                        " · " +
+                        data.status.replace("_", " ")}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {data.selfHosted
                     ? "No trial or subscription expiry. Your operator sets resource budgets; infrastructure and email providers bill you directly."
                     : data.internalAccess
                       ? "No expiry. This internal workspace is not billed. Plan allowances still apply."
-                      : data.paidThrough
-                        ? "Paid access until " + date(data.paidThrough)
-                        : data.trialEndsAt
-                          ? "Trial ends " + date(data.trialEndsAt)
-                          : "Your 14-day Studio trial starts when you create your first blog."}
+                      : data.beta
+                        ? data.betaEndsAt
+                          ? "The beta ends on " +
+                            date(data.betaEndsAt) +
+                            ". Choose a plan before then to keep publishing. Nothing is charged automatically."
+                          : "No trial deadline and no card. We’ll email you at least 30 days before the beta ends, and nothing is charged automatically."
+                        : data.paidThrough
+                          ? "Paid access until " + date(data.paidThrough)
+                          : data.trialEndsAt
+                            ? "Trial ends " + date(data.trialEndsAt)
+                            : "Your 14-day trial starts when you create your first blog."}
                 </p>
                 {data.cancelAtPeriodEnd ? (
                   <p className="mt-2 text-sm">
@@ -200,7 +211,11 @@ export function BillingPanel() {
           {!data.internalAccess && !data.selfHosted ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <h2 className="text-xl font-semibold">Choose your plan</h2>
+                <h2 className="text-xl font-semibold">
+                  {data.beta && !data.configured
+                    ? "Prices after the beta"
+                    : "Choose your plan"}
+                </h2>
                 <div className="flex rounded-lg border p-1">
                   {(["month", "year"] as const).map((value) => (
                     <button
@@ -220,69 +235,72 @@ export function BillingPanel() {
               </div>
               {!data.configured ? (
                 <p role="status" className="rounded border p-3 text-sm">
-                  Purchases are not available yet. Your trial and content are
-                  unchanged.
+                  {data.beta
+                    ? "There is nothing to buy yet. These are the prices you can choose from when the beta ends."
+                    : "Purchases are not available yet. Your trial and content are unchanged."}
                 </p>
               ) : null}
-              <div className="grid gap-5 xl:grid-cols-3">
-                {(
-                  Object.entries(CATALOG) as [Plan, (typeof CATALOG)[Plan]][]
-                ).map(([id, plan]) => (
-                  <Panel key={id} title={plan.name}>
-                    <p className="text-3xl font-semibold">
-                      {"$" +
-                        (interval === "month" ? plan.monthly : plan.annual)}
-                      <span className="text-sm font-normal text-muted-foreground">
-                        /{interval === "month" ? "month" : "year"}
-                      </span>
-                    </p>
-                    <ul className="space-y-2 text-sm">
-                      <li>
-                        {plan.maxProjects ?? "Unlimited"}{" "}
-                        {plan.maxProjects === 1 ? "blog" : "blogs"}
-                      </li>
-                      <li>
-                        {plan.maxAccountMembers} people ·{" "}
-                        {plan.storageBytes / 1e9} GB shared storage
-                      </li>
-                      <li>SEO checks and link analytics</li>
-                      <li>{plan.analyticsDays}-day analytics history</li>
-                      <li>{plan.aiCredits} AI credits/month</li>
-                      <li>
-                        {plan.linkChecks.toLocaleString()} link checks/month
-                      </li>
-                      <li>
-                        {plan.customBranding
-                          ? "Agency branding and attribution removal"
-                          : "BlogStack client workspace"}
-                      </li>
-                    </ul>
-                    <Button
-                      className="w-full"
-                      disabled={
-                        !data.configured ||
-                        action.isPending ||
-                        (data.plan === id &&
-                          data.interval === interval &&
-                          data.status === "active")
-                      }
-                      onClick={() =>
-                        action.mutate({
-                          kind: data.hasSubscription ? "change" : "checkout",
-                          plan: id,
-                        })
-                      }
-                    >
-                      {data.plan === id &&
-                      data.interval === interval &&
-                      data.status === "active"
-                        ? "Current plan"
-                        : data.hasSubscription
-                          ? "Change plan"
-                          : "Subscribe"}
-                    </Button>
-                  </Panel>
-                ))}
+              <div className="grid gap-5 xl:grid-cols-2">
+                {LISTED_PLANS.map((id) => [id, CATALOG[id]] as const).map(
+                  ([id, plan]) => (
+                    <Panel key={id} title={plan.name}>
+                      <p className="text-3xl font-semibold">
+                        {"$" +
+                          (interval === "month" ? plan.monthly : plan.annual)}
+                        <span className="text-sm font-normal text-muted-foreground">
+                          /{interval === "month" ? "month" : "year"}
+                        </span>
+                      </p>
+                      <ul className="space-y-2 text-sm">
+                        <li>
+                          {plan.maxProjects ?? "Unlimited"}{" "}
+                          {plan.maxProjects === 1 ? "blog" : "blogs"}
+                        </li>
+                        <li>
+                          {plan.maxAccountMembers} people ·{" "}
+                          {plan.storageBytes / 1e9} GB shared storage
+                        </li>
+                        <li>SEO checks and link analytics</li>
+                        <li>{plan.analyticsDays}-day analytics history</li>
+                        <li>{plan.aiCredits} AI credits/month</li>
+                        <li>
+                          {plan.linkChecks.toLocaleString()} link checks/month
+                        </li>
+                        <li>
+                          {plan.customBranding
+                            ? "Your workspace branding and attribution removal"
+                            : "BlogStax client workspace"}
+                        </li>
+                      </ul>
+                      <Button
+                        className="w-full"
+                        disabled={
+                          !data.configured ||
+                          action.isPending ||
+                          (data.plan === id &&
+                            data.interval === interval &&
+                            data.status === "active")
+                        }
+                        onClick={() =>
+                          action.mutate({
+                            kind: data.hasSubscription ? "change" : "checkout",
+                            plan: id,
+                          })
+                        }
+                      >
+                        {data.plan === id &&
+                        data.interval === interval &&
+                        data.status === "active"
+                          ? "Current plan"
+                          : data.hasSubscription
+                            ? "Change plan"
+                            : data.beta && !data.configured
+                              ? "Available after the beta"
+                              : "Subscribe"}
+                      </Button>
+                    </Panel>
+                  ),
+                )}
               </div>
               <p className="text-sm text-muted-foreground">
                 Prices are in USD; applicable taxes are calculated at checkout.

@@ -1,5 +1,5 @@
 name = "blogstack-ops"
-account_id = "d37dff02b31097b9581ef596777605dc"
+account_id = "b0f0e66a2278069024bc0627def52a82"
 main = "src/index.ts"
 compatibility_date = "2026-11-19"
 compatibility_flags = ["global_fetch_strictly_public"]
@@ -9,13 +9,13 @@ preview_urls = false
 [[d1_databases]]
 binding = "STATE"
 database_name = "blogstack-ops-db"
-database_id = "9ad9c1de-99d8-4512-8b1f-10ac5b7cc50f"
+database_id = "e957ec0c-aa63-4c95-97b1-cfc267bbec0f"
 migrations_dir = "migrations"
 
 [[d1_databases]]
 binding = "SOURCE_DB"
 database_name = "blogstack-db"
-database_id = "f56811e5-e2fa-4f0f-9a0b-381daedda240"
+database_id = "84ac05d0-ee71-45b5-a588-6ecde67b0282"
 
 [[r2_buckets]]
 binding = "SOURCE_MEDIA"
@@ -52,12 +52,12 @@ enabled = true
 
 [vars]
 OPS_ENABLED = "true"
-CF_ACCOUNT_ID = "d37dff02b31097b9581ef596777605dc"
-SOURCE_DATABASE_ID = "f56811e5-e2fa-4f0f-9a0b-381daedda240"
+CF_ACCOUNT_ID = "b0f0e66a2278069024bc0627def52a82"
+SOURCE_DATABASE_ID = "84ac05d0-ee71-45b5-a588-6ecde67b0282"
 SOURCE_BUCKET_NAME = "blogstack-media"
-EMAIL_FROM = "BlogStack <noreply@mail.boldlaunchstudio.com>"
+EMAIL_FROM = "BlogStax <noreply@mail.boldlaunchstudio.com>"
 ALERT_EMAIL = "hello@boldlaunchstudio.com"
-CF_BACKUP_TOKEN_EXPIRES = "2027-11-19T23:59:59Z"
-CF_ANALYTICS_TOKEN_EXPIRES = "2027-02-16T23:59:59Z"
+CF_BACKUP_TOKEN_EXPIRES = "2027-11-26T00:00:00Z"
+CF_ANALYTICS_TOKEN_EXPIRES = "2027-11-26T00:00:00Z"
 WORKER_NAMES = '["blogstack-app","blogstack-cdn","blogstack-link-scanner","blogstack-blog","blogstack-ops"]'
-HEALTH_URLS = '[{"name":"dashboard API","url":"https://blogstack-app.hidden-silence-2d18.workers.dev/health","contains":"ok"},{"name":"marketing site","url":"https://blogstack-site.hidden-silence-2d18.workers.dev/","contains":"BlogStack"},{"name":"documentation","url":"https://blogstack-docs.hidden-silence-2d18.workers.dev/docs/quickstart","contains":"BlogStack"},{"name":"component registry","url":"https://blogstack-registry.hidden-silence-2d18.workers.dev/r/blog-post.json","contains":"blog-post"},{"name":"published blog","url":"https://blogstack-blog.hidden-silence-2d18.workers.dev/blog/publish-a-blog-inside-your-own-website","contains":"BlogStack gives developers"}]'
+HEALTH_URLS = '[{"name":"dashboard API","url":"https://app.blogstax.dev/health","contains":"ok"},{"name":"marketing site","url":"https://blogstax.dev/","contains":"BlogStax"},{"name":"documentation","url":"https://docs.blogstax.dev/docs/quickstart","contains":"BlogStax"},{"name":"component registry","url":"https://registry.blogstax.dev/r/blog-post.json","contains":"blog-post"},{"name":"published blog","url":"https://demo.blogstax.dev/blog/publish-a-blog-inside-your-own-website","contains":"BlogStack gives developers"}]'

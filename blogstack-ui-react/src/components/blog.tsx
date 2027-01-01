@@ -31,7 +31,7 @@ export function Blog({
     slug: string | null;
   }>({ ready: false, slug: null });
   const [pathname, setPathname] = React.useState("");
-  const scope = `${props.apiUrl ?? "https://blogstack-app.hidden-silence-2d18.workers.dev"}/${props.projectSlug}`;
+  const scope = `${props.apiUrl ?? "https://app.blogstax.dev"}/${props.projectSlug}`;
   React.useEffect(() => {
     const sync = () => {
       setRoute({

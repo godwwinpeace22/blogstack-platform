@@ -1,6 +1,6 @@
-# BlogStack UI
+# BlogStax UI
 
-Add a working blog to your React app. Choose a layout, connect a published BlogStack project, and customize only what you need.
+Add a working blog to your React app. Choose a layout, connect a published BlogStax project, and customize only what you need.
 
 ```tsx
 import { Blog } from "@/components/ui/blog";
@@ -38,7 +38,7 @@ npx shadcn@latest init -d
 npx shadcn@latest add http://localhost:4173/r/blog.json
 ```
 
-Import from your configured UI alias. The default is `@/components/ui/blog`. The source belongs to the consumer; changes do not require a BlogStack release. React 18 and 19 are supported.
+Import from your configured UI alias. The default is `@/components/ui/blog`. The source belongs to the consumer; changes do not require a BlogStax release. React 18 and 19 are supported.
 
 ## Simple customization
 

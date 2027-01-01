@@ -39,6 +39,13 @@ export class MediaResource {
     );
   }
 
+  /** Copies a public image into the project's library. */
+  importUrl(projectId: string, url: string): Promise<Media> {
+    return this.http.post<Media>(`/projects/${projectId}/media/import`, {
+      url,
+    });
+  }
+
   async upload(projectId: string, file: File): Promise<Media> {
     const signed = await this.presign(projectId, {
       filename: file.name,

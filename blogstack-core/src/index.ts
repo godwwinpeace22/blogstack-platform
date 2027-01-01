@@ -6,6 +6,7 @@ export type Plan = "solo" | "studio" | "growth";
 export type BillingInterval = "month" | "year";
 export interface PlanLimits {
   name: string;
+  listed: boolean;
   monthly: number;
   annual: number;
   maxProjects: number | null;
@@ -18,41 +19,33 @@ export interface PlanLimits {
   aiCredits: number;
   customBranding: boolean;
 }
+/**
+ * Plan IDs are stable database and payment identifiers; only names, prices and
+ * allowances change. Unlisted plans are never shown or sold through checkout.
+ */
 export const PLANS: Record<Plan, Readonly<PlanLimits>> = {
   solo: {
-    name: "Solo",
-    monthly: 3,
-    annual: 30,
+    name: "Site",
+    listed: true,
+    monthly: 29,
+    annual: 290,
     maxProjects: 1,
-    maxAccountMembers: 2,
+    maxAccountMembers: 5,
     maxPostsPerProject: 1000,
-    storageBytes: 1_000_000_000,
-    analyticsDays: 30,
-    linkChecks: 100,
-    auditDays: null,
-    aiCredits: 10,
-    customBranding: false,
-  },
-  studio: {
-    name: "Studio",
-    monthly: 9,
-    annual: 90,
-    maxProjects: null,
-    maxAccountMembers: 10,
-    maxPostsPerProject: 1000,
-    storageBytes: 5_000_000_000,
-    analyticsDays: 180,
+    storageBytes: 10_000_000_000,
+    analyticsDays: 365,
     linkChecks: 2500,
     auditDays: 7,
     aiCredits: 100,
     customBranding: true,
   },
-  growth: {
-    name: "Growth",
-    monthly: 19,
-    annual: 190,
-    maxProjects: null,
-    maxAccountMembers: 20,
+  studio: {
+    name: "Agency",
+    listed: true,
+    monthly: 99,
+    annual: 990,
+    maxProjects: 10,
+    maxAccountMembers: 50,
     maxPostsPerProject: 1000,
     storageBytes: 100_000_000_000,
     analyticsDays: 365,
@@ -61,7 +54,33 @@ export const PLANS: Record<Plan, Readonly<PlanLimits>> = {
     aiCredits: 500,
     customBranding: true,
   },
+  // Assigned by an operator for individually arranged accounts.
+  growth: {
+    name: "Custom",
+    listed: false,
+    monthly: 0,
+    annual: 0,
+    maxProjects: null,
+    maxAccountMembers: 200,
+    maxPostsPerProject: 1000,
+    storageBytes: 500_000_000_000,
+    analyticsDays: 365,
+    linkChecks: 100000,
+    auditDays: 1,
+    aiCredits: 2000,
+    customBranding: true,
+  },
 };
+export const LISTED_PLANS = (Object.keys(PLANS) as Plan[]).filter(
+  (plan) => PLANS[plan].listed,
+);
+/** Free founding-beta budgets. The SQL mirror lives in deployment_settings. */
+export const BETA_LIMITS = {
+  storageBytes: 5_000_000_000,
+  aiCredits: 100,
+  linkChecks: 2500,
+  noticeDays: 30,
+} as const;
 export const TRIAL_DAYS = 14;
 export const DELIVERY_GRACE_DAYS = 30;
 export const RETENTION_DAYS = 90;

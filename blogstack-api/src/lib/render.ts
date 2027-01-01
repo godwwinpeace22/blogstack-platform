@@ -187,7 +187,7 @@ function renderInline(inline: BlockNoteInline): string {
   }
 
   // text node
-  let html = escapeHtml(inline.text ?? "");
+  let html = escapeHtml(inline.text ?? "").replaceAll("\n", "<br />");
   const s = inline.styles ?? {};
   if (s["bold"]) html = `<strong>${html}</strong>`;
   if (s["italic"]) html = `<em>${html}</em>`;

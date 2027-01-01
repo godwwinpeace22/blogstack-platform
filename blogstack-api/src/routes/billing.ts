@@ -2,7 +2,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod/v4";
-import { PLANS } from "@blogstack/core";
+import { BETA_LIMITS, PLANS } from "@blogstack/core";
 import { requireAuth } from "../middleware/auth.js";
 import { accountAccess, accountUsage, limitsFor } from "../lib/entitlements.js";
 import {
@@ -27,7 +27,7 @@ const selfHostedBillingGuard: MiddlewareHandler<HonoEnv> = async (c, next) => {
       )?.mode === "self_hosted";
     if (selfHosted)
       throw new HTTPException(409, {
-        message: "Self-hosted workspaces do not use BlogStack subscriptions",
+        message: "Self-hosted workspaces do not use BlogStax subscriptions",
       });
   }
   return next();
@@ -82,6 +82,9 @@ app.get("/accounts/:accountId/billing", async (c) => {
     interval: a.interval,
     internalAccess: !!a.internal_access,
     selfHosted: !!a.self_hosted,
+    beta: !!a.on_beta,
+    betaEndsAt: a.on_beta ? a.beta_ends_at : null,
+    betaNoticeDays: BETA_LIMITS.noticeDays,
     status: a.self_hosted
       ? "self_hosted"
       : a.internal_access
@@ -89,7 +92,9 @@ app.get("/accounts/:accountId/billing", async (c) => {
         : a.writable
           ? a.paid_through && a.paid_through > Math.floor(Date.now() / 1000)
             ? "active"
-            : "trialing"
+            : a.on_beta
+              ? "beta"
+              : "trialing"
           : a.trial_started_at
             ? "expired"
             : "not_started",
@@ -99,7 +104,8 @@ app.get("/accounts/:accountId/billing", async (c) => {
       !["canceled", "incomplete_expired"].includes(a.provider_status ?? ""),
     providerStatus: a.provider_status,
     canWrite: !!a.writable,
-    trialEndsAt: a.internal_access || a.self_hosted ? null : a.trial_ends_at,
+    trialEndsAt:
+      a.internal_access || a.self_hosted || a.on_beta ? null : a.trial_ends_at,
     paidThrough: a.paid_through,
     deliveryEndsAt: a.access_until ? a.access_until + 30 * 86400 : null,
     deletesAt: a.access_until ? a.access_until + 90 * 86400 : null,
@@ -113,7 +119,7 @@ app.get("/accounts/:accountId/billing", async (c) => {
   });
 });
 const selection = z.object({
-  plan: z.enum(["solo", "studio", "growth"]),
+  plan: z.enum(["solo", "studio"]),
   interval: z.enum(["month", "year"]),
 });
 app.post(

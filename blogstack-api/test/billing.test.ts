@@ -9,7 +9,7 @@ import {
 } from "../src/lib/polar.js";
 import { accountAccess } from "../src/lib/entitlements.js";
 import { fixture } from "./support.js";
-const plans = ["solo", "studio", "growth"] as const,
+const plans = ["solo", "studio"] as const,
   intervals = ["month", "year"] as const;
 function configure(f: ReturnType<typeof fixture>) {
   Object.assign(f.env, {
@@ -66,7 +66,7 @@ async function mocked<T>(
     globalThis.fetch = original;
   }
 }
-test("all six checkout choices map only to server-owned products, have no provider trial, and are reused", async () => {
+test("all listed checkout choices map only to server-owned products, have no provider trial, and are reused", async () => {
   for (const p of plans)
     for (const i of intervals) {
       const f = fixture();
@@ -192,13 +192,13 @@ test("scheduled downgrades reserve target capacity and failed provider changes c
   const f = fixture();
   configure(f);
   f.sql.run(
-    "UPDATE account_billing SET plan='growth',interval='month',paid_through=?,provider_subscription_id='subscription' WHERE account_id='account'",
+    "UPDATE account_billing SET plan='studio',interval='month',paid_through=?,provider_subscription_id='subscription' WHERE account_id='account'",
     [f.now + 29 * 86400],
   );
-  const paid = order(f, "growth-paid", "growth");
+  const paid = order(f, "studio-paid", "studio");
   let subscription: any = {
     id: "subscription",
-    product_id: "growth-month",
+    product_id: "studio-month",
     status: "active",
     cancel_at_period_end: false,
     ended_at: null,
@@ -238,7 +238,13 @@ test("scheduled downgrades reserve target capacity and failed provider changes c
       subscription.pending_update = null;
       await reconcileAccount(f.env, "account");
       expect((await accountAccess(f.env, "account")).pending_plan).toBeNull();
-      expect((await accountAccess(f.env, "account")).plan).toBe("growth");
+      expect((await accountAccess(f.env, "account")).plan).toBe("studio");
+      f.sql.run(
+        "UPDATE account_billing SET plan='growth' WHERE account_id='account'",
+      );
+      await expect(
+        changePlan(f.env, "account", "studio", "month"),
+      ).rejects.toThrow("Contact us to change this plan");
     },
   );
 });

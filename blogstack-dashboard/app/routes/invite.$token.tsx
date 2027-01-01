@@ -1,3 +1,4 @@
+import { AuthBrand } from "../components/auth-brand";
 import * as React from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Clock3, Mail, UserPlus } from "lucide-react";
@@ -42,7 +43,8 @@ function InvitePage() {
 
   if (sessionPending || invitationQuery.isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6">
+        <AuthBrand />
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       </div>
     );
@@ -71,7 +73,7 @@ function InvitePage() {
     );
   }
 
-  const destinationLabel = invitation.projectName ?? "BlogStack account";
+  const destinationLabel = invitation.projectName ?? "BlogStax account";
   const roleLabel = formatRole(invitation.role);
   const isAccepted = invitation.acceptedAt !== null;
 
@@ -195,7 +197,8 @@ function InvitePage() {
 
 function InviteShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-4">
+      <AuthBrand />
       <div className="w-full max-w-xl">{children}</div>
     </div>
   );

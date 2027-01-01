@@ -8,6 +8,7 @@ const env = {
   ...process.env,
   CLOUDFLARE_ACCOUNT_ID: settings.accountId,
   NPM_CONFIG_USERCONFIG: resolve(".launch/npmrc"),
+  ...(settings.cloudflareConfigHome ? { XDG_CONFIG_HOME: resolve(settings.cloudflareConfigHome) } : {}),
 };
 if (service === "check" && existsSync(".launch/secrets.json"))
   Object.assign(env, JSON.parse(readFileSync(".launch/secrets.json", "utf8")));

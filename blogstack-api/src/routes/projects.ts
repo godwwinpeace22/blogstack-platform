@@ -71,7 +71,7 @@ async function serialize(
     canWrite: !!access.writable,
     branding: {
       showAttribution: !custom || !settings.hideAttribution,
-      workspaceName: custom ? settings.workspaceName || p.name : "BlogStack",
+      workspaceName: custom ? settings.workspaceName || p.name : "BlogStax",
       logoUrl: custom ? settings.logoUrl || null : null,
     },
   };
@@ -188,7 +188,7 @@ app.patch(
         input.settings?.logoUrl)
     )
       throw new HTTPException(403, {
-        message: "Agency branding is included on Studio and Growth",
+        message: "Workspace branding is not included in your plan",
       });
     await c.env.MAIN_DB.prepare(
       "UPDATE projects SET name=?,settings=?,updated_at=unixepoch() WHERE id=?",
@@ -236,10 +236,11 @@ app.get("/:projectId/stats", requireAuth, async (c) => {
     total: number;
     published?: number;
     draft?: number;
+    scheduled?: number;
     monthly?: number;
   }>([
     c.env.MAIN_DB.prepare(
-      "SELECT COUNT(*) AS total,SUM(status='published') AS published,SUM(status='draft') AS draft FROM posts WHERE project_id=?",
+      "SELECT COUNT(*) AS total,SUM(status='published') AS published,SUM(status='draft') AS draft,SUM(status='scheduled') AS scheduled FROM posts WHERE project_id=?",
     ).bind(id),
     c.env.MAIN_DB.prepare(
       "SELECT COUNT(*) AS total FROM media WHERE project_id=? AND confirmed=1",
@@ -252,7 +253,7 @@ app.get("/:projectId/stats", requireAuth, async (c) => {
     postCount: posts!.results[0]?.total ?? 0,
     publishedCount: posts!.results[0]?.published ?? 0,
     draftCount: posts!.results[0]?.draft ?? 0,
-    scheduledCount: 0,
+    scheduledCount: posts!.results[0]?.scheduled ?? 0,
     mediaCount: media!.results[0]?.total ?? 0,
     totalViews: views!.results[0]?.total ?? 0,
     viewsThisMonth: views!.results[0]?.monthly ?? 0,

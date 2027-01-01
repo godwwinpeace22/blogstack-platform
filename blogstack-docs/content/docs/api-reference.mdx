@@ -42,7 +42,7 @@ AI review accepts action accept/reject and optional fields. Accepted proposals v
 
 GET /accounts lists accessible billing accounts. GET /accounts/me reads the selected account. Authenticated callers can select a permitted account with X-BlogStack-Account-Id; a project request always derives the project's actual owning account.
 
-Only an owner session may use /accounts/:accountId/billing and its /checkout, /change, /portal and /sync endpoints. Checkout/change accepts plan solo/studio/growth and interval month/year. No browser plan label or legacy account field grants paid access.
+Only an owner session may use /accounts/:accountId/billing and its /checkout, /change, /portal and /sync endpoints. Checkout/change accepts plan solo (Site) or studio (Agency) and interval month/year. No browser plan label or legacy account field grants paid access.
 
 POST /billing/webhooks/polar accepts signed provider notifications only.
 

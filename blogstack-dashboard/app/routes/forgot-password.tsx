@@ -1,3 +1,4 @@
+import { AuthBrand } from "../components/auth-brand";
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button, Input, Label } from "@blogstack/ui";
@@ -31,10 +32,11 @@ function ForgotPassword() {
   }
   return (
     <main className="mx-auto max-w-md px-5 py-20">
+      <AuthBrand className="mb-8" />
       <Panel title="Reset your password">
         {sent ? (
           <p role="status" className="text-sm">
-            If this address has a BlogStack account, a password reset link is on
+            If this address has a BlogStax account, a password reset link is on
             its way.
           </p>
         ) : (

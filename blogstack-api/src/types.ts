@@ -48,6 +48,8 @@ export interface Bindings {
   CHECKOUT_ENABLED?: string;
   SIGNUP_MODE?: "open" | "pilot" | "closed";
   PILOT_EMAILS?: string;
+  /** Open signup pauses once this many accounts own a blog. Invitations still work. */
+  SIGNUP_LIMIT?: string;
   // Secrets & vars
   BETTER_AUTH_SECRET: string;
   CDN_SECRET: string;
@@ -55,6 +57,7 @@ export interface Bindings {
   CDN_URL: string;
   API_URL: string;
   FRONTEND_URL: string;
+  LEGACY_APP_URL?: string;
   EMAIL_FROM: string;
 }
 

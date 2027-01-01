@@ -1,5 +1,5 @@
 name = "blogstack-link-scanner"
-account_id = "d37dff02b31097b9581ef596777605dc"
+account_id = "b0f0e66a2278069024bc0627def52a82"
 main = "src/index.ts"
 compatibility_date = "2026-09-14"
 compatibility_flags = ["global_fetch_strictly_public"]

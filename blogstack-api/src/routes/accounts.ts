@@ -57,11 +57,12 @@ async function accountResponse(
     role: await getAccountRole(env.MAIN_DB, userId, accountId),
     canWrite: !!access.writable,
     trialEndsAt:
-      access.internal_access || access.self_hosted
+      access.internal_access || access.self_hosted || access.on_beta
         ? null
         : access.trial_ends_at,
     internalAccess: !!access.internal_access,
     selfHosted: !!access.self_hosted,
+    beta: !!access.on_beta,
     paidThrough: access.paid_through,
     usage: await accountUsage(env, access),
   };
@@ -192,7 +193,7 @@ app.post(
     await enqueue(c.env, "email", {
       from: c.env.EMAIL_FROM,
       to: email,
-      subject: "You've been invited to BlogStack",
+      subject: "You've been invited to BlogStax",
       html: invitationEmail({
         inviteeName: email,
         inviterName: userId,
@@ -254,7 +255,7 @@ app.post("/invitations/:invitationId/resend", requireAuth, async (c) => {
   await enqueue(c.env, "email", {
     from: c.env.EMAIL_FROM,
     to: invitation.email,
-    subject: "You've been invited to BlogStack",
+    subject: "You've been invited to BlogStax",
     html: invitationEmail({
       inviteeName: invitation.email,
       inviterName: inviter?.name ?? inviter?.email ?? "Someone",

@@ -137,7 +137,7 @@ function init() {
       flags["operator-email"] || (local ? "owner@example.com" : undefined),
     emailFrom:
       flags["email-from"] ||
-      (local ? "BlogStack <noreply@example.com>" : undefined),
+      (local ? "BlogStax <noreply@example.com>" : undefined),
     features: {
       operations: !!flags["with-operations"],
       ai: !flags["without-ai"],

@@ -9,9 +9,9 @@ interface Props {
 }
 
 const {
-  title = "BlogStack — Add a complete blog to any website",
+  title = "BlogStax — Add a complete blog to any website",
   description = "A complete blog for your personal website, company publication or client projects. Native components, a hosted editor, SEO, analytics and AI assistance.",
-  ogImage = "/og-default.png",
+  ogImage = "/og-blogstax.png",
   canonicalUrl = Astro.url.href,
 } = Astro.props;
 const socialImage = new URL(ogImage, Astro.site || Astro.url.origin).href;
@@ -22,10 +22,10 @@ const socialImage = new URL(ogImage, Astro.site || Astro.url.origin).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.ico?v=open-folio-1" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" href="/favicon.ico?v=blogstax-1" sizes="16x16 32x32 48x48 64x64" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=open-folio-1" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=blogstax-1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#e8ff47" />
@@ -44,7 +44,7 @@ const socialImage = new URL(ogImage, Astro.site || Astro.url.origin).href;
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="BlogStack. Good ideas. Your own website." />
+    <meta property="og:image:alt" content="BlogStax. Good ideas. Your own website." />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />

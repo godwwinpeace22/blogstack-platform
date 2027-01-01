@@ -31,7 +31,7 @@ async function notice(
           text +
           '</p><p><a href="' +
           env.FRONTEND_URL +
-          '/settings">Manage your BlogStack account</a></p>',
+          '/settings">Manage your BlogStax account</a></p>',
       }),
       a.account_id,
       kind,
@@ -64,15 +64,15 @@ export async function runLifecycle(
             "DELETE FROM account_members WHERE account_id=? AND EXISTS(SELECT 1 FROM account_access WHERE account_id=? AND writable=0 AND access_until+7776000<=?)",
           ).bind(a.account_id, a.account_id, now),
           env.MAIN_DB.prepare(
-            "UPDATE account_billing SET purged_at=? WHERE account_id=? AND MAX(COALESCE(paid_through,0),COALESCE(trial_ends_at,0))+7776000<=?",
-          ).bind(now, a.account_id, now),
+            "UPDATE account_billing SET purged_at=? WHERE account_id=? AND EXISTS(SELECT 1 FROM account_access WHERE account_id=? AND writable=0 AND access_until+7776000<=?)",
+          ).bind(now, a.account_id, a.account_id, now),
         ]);
         if (purged[3]?.meta.changes)
           await notice(
             env,
             a,
             "deleted",
-            "Your BlogStack content has been deleted",
+            "Your BlogStax content has been deleted",
             "The 90-day retention period has ended. Your blog content and media have been scheduled for deletion.",
           );
       } else if (!a.purged_at) {
@@ -80,7 +80,7 @@ export async function runLifecycle(
           env,
           a,
           "expired",
-          "Your BlogStack publishing access has expired",
+          "Your BlogStax publishing access has expired",
           "Editing and AI assistance are paused. Published content remains available for 30 days after expiry, and content exports remain available for 90 days.",
         );
         if (
@@ -91,15 +91,15 @@ export async function runLifecycle(
             env,
             a,
             "delivery_warning",
-            "Your BlogStack delivery pauses in seven days or less",
-            "Subscribe to keep BlogStack API and media delivery available. You can still export your content.",
+            "Your BlogStax delivery pauses in seven days or less",
+            "Subscribe to keep BlogStax API and media delivery available. You can still export your content.",
           );
         if (now >= a.access_until + 30 * 86400)
           await notice(
             env,
             a,
             "delivery_paused",
-            "Your BlogStack delivery is paused",
+            "Your BlogStax delivery is paused",
             "Your public content delivery is paused. Subscribe to resume, or export your content before the 90-day retention deadline.",
           );
         if (now >= a.access_until + 83 * 86400)
@@ -107,12 +107,35 @@ export async function runLifecycle(
             env,
             a,
             "deletion_warning",
-            "Export your BlogStack content before deletion",
+            "Export your BlogStax content before deletion",
             "Your content and media will be deleted at the end of the 90-day retention period, in seven days or less. Export now if you do not plan to subscribe.",
           );
       }
+    } else if (a.on_beta && a.access_until) {
+      // An end date has been announced. Nothing is charged automatically.
+      const ends = new Date(a.access_until * 1000).toISOString().slice(0, 10);
+      await notice(
+        env,
+        a,
+        "beta_ending",
+        "The BlogStax founding beta ends on " + ends,
+        "Your blog stays free until " +
+          ends +
+          ". Choose a plan before then to keep publishing. There is no automatic charge, and you can export your content at any time.",
+      );
+      if (now >= a.access_until - 7 * 86400)
+        await notice(
+          env,
+          a,
+          "beta_final_week",
+          "One week left of the BlogStax founding beta",
+          "Free access ends on " +
+            ends +
+            ". Choose a plan to keep publishing, or export your content. There is no automatic charge.",
+        );
     } else if (
       a.writable &&
+      !a.on_beta &&
       !a.paid_through &&
       a.trial_ends_at &&
       now >= a.trial_ends_at - 2 * 86400
@@ -121,7 +144,7 @@ export async function runLifecycle(
         env,
         a,
         "trial_warning",
-        "Your BlogStack trial ends soon",
+        "Your BlogStax trial ends soon",
         "Your trial ends in two days or less. Choose a plan to keep editing. There is no automatic charge.",
       );
     }

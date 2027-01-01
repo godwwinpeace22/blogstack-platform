@@ -1,4 +1,31 @@
-# BlogStack paid launch
+# BlogStax launch
+
+## Founding beta (from 1 January 2027)
+
+Payments are off for now, so BlogStax Cloud runs as a free beta. This section overrides any older pilot, trial or price statement below.
+
+- Plans are Site (`solo`, $29/$290, one blog) and Agency (`studio`, $99/$990, ten blogs). `growth` is unlisted and can only be assigned by an operator.
+- `deployment_settings.beta=1` stops unpaid hosted accounts expiring. Beta budgets are the `beta_*` columns in the same row.
+- `SIGNUP_MODE=open` admits anyone with a verified email. `SIGNUP_LIMIT=100` pauses signup once 100 accounts own a blog; invited clients can still join. Raise it in `.launch/app.wrangler.json` and redeploy.
+- Deploy with `node scripts/release.mjs`. Preview the steps with `node scripts/release.mjs --dry-run`.
+
+End the beta only by announcing a date. The database rejects a date under 30 days away and rejects switching the flag off:
+
+    UPDATE deployment_settings SET beta_ends_at=unixepoch('2027-06-01') WHERE id=1;
+
+Owners are emailed at the next hourly run and again in the final week. Do this only after real checkout works.
+
+**Before enabling checkout:** the staged Polar products charge the retired $3/$9/$19 prices. Run `scripts/polar-products.mjs` to create the `launch-v2` products, replace every `POLAR_PRODUCT_*` value, then archive the old products.
+
+## Installer, import and scheduling (1 January 2027)
+
+- `blogstack-installer` builds the `blogstax` command. `release.mjs` packs it into the registry. When its version changes, update the address in `blogstack-site/src/lib/site.ts`, `blogstack-dashboard/app/components/connect-website.tsx` and the quickstart. Old versions stop being served, so bump it only for real changes.
+- The installer pins `@blogstack/sdk` and `@blogstack/ui` 0.2.0. Its stylesheet is compiled from the UI source, so rebuild it after changing component classes.
+- Scheduled posts are picked up by the minute cron. A post more than a day late goes back to draft and its author is emailed.
+- WordPress files are read in the browser. Images are fetched by the isolated scanner Worker, which has the public-address checks, so deploy it before the app.
+- Known: `@blogstack/sdk` 0.2.0 lists an unused `zod` 3 dependency that `npm audit` reports. Remove it in the next published version.
+
+## Earlier paid-launch notes
 
 BlogStack charges per billing account. The canonical catalog is blogstack-core/src/index.ts and the SQL mirror is checked by tests. Solo is $3/month or $30/year, Studio $9/$90, Growth $19/$190. Studio and Growth have unlimited blogs; Growth includes 100 GB of shared media storage.
 
@@ -36,7 +63,7 @@ The repeatable HTTP drills in scripts/verify-local.mjs and scripts/verify-html.m
     npm run build -w @blogstack/ops-worker
     node scripts/check-launch.mjs --static
 
-CI repeats those checks on Node 24. Worker builds are dry runs. Registry output uses https://blogstack-registry.hidden-silence-2d18.workers.dev/r; local serving can override REGISTRY_BASE_URL.
+CI repeats those checks on Node 24. Worker builds are dry runs. Registry output uses https://registry.blogstax.dev/r; local serving can override REGISTRY_BASE_URL.
 
 The API tests use real migrated SQLite behind D1's interface and real signed Better Auth sessions. They cover draft isolation, compare-and-swap, quotas, paid coverage, signed notifications and human proposal review. External provider sandbox and production checks remain separate acceptance steps.
 
@@ -74,7 +101,7 @@ Preview and create the catalog:
 
 Supply POLAR_ACCESS_TOKEN through a secret environment. The script creates or verifies six distinct products, each with one fixed USD recurring price, because Polar defines the billing interval at product level. It writes non-secret product IDs to artifacts/polar-products.environment.json. Copy IDs into API vars. It never checks out or charges a card.
 
-Configure https://blogstack-app.hidden-silence-2d18.workers.dev/billing/webhooks/polar for customer state, order paid/refunded and subscription lifecycle events. Store its signing secret in the API. Disable plan changes in Polar's customer portal so every downgrade passes BlogStack's capacity guards; keep payment-method and cancellation controls available.
+Configure https://app.blogstax.dev/billing/webhooks/polar for customer state, order paid/refunded and subscription lifecycle events. Store its signing secret in the API. Disable plan changes in Polar's customer portal so every downgrade passes BlogStack's capacity guards; keep payment-method and cancellation controls available.
 
 Test all six options in Polar sandbox. Complete payment, failed renewal/recovery, immediate same-interval upgrade, scheduled downgrade and interval switch, cancellation, full/partial refund, duplicate/out-of-order delivery and replay. Confirm the paid order line-item service dates are present. Subscription current_period_end alone must never grant access.
 
@@ -121,18 +148,20 @@ Record PAYMENTS_VERIFIED only after the real Polar sandbox matrix succeeds, AI_V
 
 ## Deliberate release limits
 
-Native embedded admin, live collaboration, suggestion mode, multilingual publishing, customer webhooks, scheduling, ownership transfer, MCP, more framework adapters and native comments/newsletters are deferred. The client editor is hosted. Comments/newsletters are customer integrations with separate provider accounts and charges.
+Native embedded admin, live collaboration, suggestion mode, multilingual publishing, customer webhooks, ownership transfer, MCP, more framework adapters and native comments/newsletters are deferred. The client editor is hosted. Comments/newsletters are customer integrations with separate provider accounts and charges.
 
 Expiry pauses editing immediately, preserves public delivery for 30 days and exports for 90 days before deletion with notices. Downloaded/customer-built copies cannot be withdrawn. No plan silently buys extra storage, link checks or AI credits.
 
 ## Current operator choices
 
-Use the free Cloudflare plan and managed workers.dev URLs for now. No domain purchase or Workers Paid upgrade is authorized. The app is https://blogstack-app.hidden-silence-2d18.workers.dev; site, docs and registry use the matching blogstack-site, blogstack-docs and blogstack-registry hostnames. All four npm packages are published at 0.2.0 under the godwinpeace22-owned @blogstack organization.
+The operator purchased blogstax.dev and approved migrating the live services to the hello@boldlaunchstudio.com Cloudflare account (b0f0e66a2278069024bc0627def52a82) on 26 November 2026. The website is https://blogstax.dev, dashboard/API is https://app.blogstax.dev, docs are https://docs.blogstax.dev, media is https://cdn.blogstax.dev, registry is https://registry.blogstax.dev, and the separately approved published demo is https://demo.blogstax.dev/blog. The www hostname and former workers.dev addresses redirect to these canonical origins. R2 and Analytics Engine were activated in the destination account; no Workers Paid upgrade was performed. The four npm packages retain the @blogstack namespace at 0.2.0.
+
+Use scripts/launch.mjs with .launch/app.wrangler.json, .launch/cdn.wrangler.json, and .launch/ops.wrangler.json for managed deployments. .launch/settings.json selects the destination account and its isolated OAuth profile. Static site, docs and registry configs point to that account. The original account data is retained as a recovery copy with its schedulers and queue consumers stopped. Authentication cookies remain host-only, so users sign in again on app.blogstax.dev. Private migration snapshots and restore evidence are under .launch/account-migration-2026-11-26; public verification summaries are under artifacts/verification/blogstax-domain-2026-11-26.
 
 Polar sandbox has all six products and a verified signed webhook. It is separate from live merchant onboarding. The live form requires the operator's own identity, country, agreement and payout information. Never copy sandbox product IDs or credentials into a production catalog.
 
-Email uses mail.boldlaunchstudio.com. After explicit authorization for email DNS only, all four Resend records were installed in the existing Vercel zone and verified. Root Zoho mail records remain intact. A domain-restricted send-only credential is stored privately. BlogStack hosting remains on Cloudflare. End-to-end auth and scheduled lifecycle emails passed delivery acceptance using the approved disposable sandbox account; see docs/EMAIL-DNS.md. Reverify the sender when moving to the product domain.
+Email uses mail.boldlaunchstudio.com. After explicit authorization for email DNS only, all four Resend records were installed in the existing Vercel zone and verified. Root Zoho mail records remain intact. A domain-restricted send-only credential is stored privately. BlogStax hosting remains on Cloudflare. End-to-end auth and scheduled lifecycle emails passed delivery acceptance using the approved disposable sandbox account; see docs/EMAIL-DNS.md. Reverify the sender when moving to the product domain.
 
 The live Polar organization is Wordman Technologies. Six live prices and a disabled signed webhook are staged using .launch/production.env; merchant verification and live activation remain pending. Use scripts/polar-products.mjs --env-file .launch/production.env --apply --prepare-live and scripts/polar-webhook.mjs --env-file .launch/production.env --stage to prepare this configuration without enabling checkout or replacing sandbox credentials.
 
-The operator has deferred further Polar work until purchasing the product domain. Keep the staged live endpoint and checkout disabled; do not resume merchant onboarding or payment tests until instructed. Production installation, recurring SQL/media backups, restoration and delivered alerts are verified. Merchant verification, payment acceptance, operator/legal details and checkout activation remain, followed by the paying pilot. Recorded evidence is in docs/VERIFICATION.md.
+The product domain is now purchased, but further Polar work still requires an explicit instruction from the operator. Keep the staged live endpoint and checkout disabled; do not resume merchant onboarding or payment tests until instructed. Production installation, recurring SQL/media backups, restoration and delivered alerts are verified. Merchant verification, payment acceptance, operator/legal details and checkout activation remain, followed by the paying pilot. Recorded evidence is in docs/VERIFICATION.md.

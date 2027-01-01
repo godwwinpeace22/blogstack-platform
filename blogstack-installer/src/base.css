@@ -1,0 +1,59 @@
+/* BlogStax styles. Every rule stays inside .blogstax, so the rest of your
+   website is not affected. Change these values to adjust the look. */
+.blogstax {
+  /* Use "inherit" for your body font, or name another loaded font. */
+  --blogstax-heading-font: inherit;
+  --blogstax-radius: 10px;
+  /* Links inside articles. */
+  --blogstax-link: currentColor;
+}
+.blogstax {
+  line-height: 1.5;
+}
+.blogstax :where(*, ::before, ::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid color-mix(in srgb, currentColor 22%, transparent);
+}
+.blogstax :where(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.2;
+  text-align: inherit;
+}
+.blogstax :where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
+.blogstax :where([data-blogstack-article] a) {
+  color: var(--blogstax-link);
+}
+.blogstax :where(button, input) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: transparent;
+  border-radius: 0;
+  appearance: none;
+}
+.blogstax :where(button:not(:disabled)) {
+  cursor: pointer;
+}
+.blogstax :where(ol, ul) {
+  list-style: none;
+}
+.blogstax :where(img, svg) {
+  display: block;
+  max-width: 100%;
+}
+.blogstax :where(hr) {
+  height: 0;
+  border-top-width: 1px;
+}
+.blogstax :where(code, pre) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+.blogstax :where([data-blogstack-article] pre) { border-width: 1px; }

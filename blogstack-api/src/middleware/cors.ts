@@ -2,6 +2,7 @@ import { createMiddleware } from "hono/factory";
 import { cors as honoCors } from "hono/cors";
 
 import type { HonoEnv } from "../types.js";
+import { appOrigins } from "../lib/app-origins.js";
 
 /**
  * CORS middleware — allows the dashboard origin and credentials (session cookie).
@@ -16,7 +17,7 @@ export function cors() {
         exposeHeaders: ["X-Request-Id"],
       })(c, next);
     const allowedOrigins = [
-      c.env.FRONTEND_URL,
+      ...appOrigins(c.env),
       "http://localhost:3001",
       "http://localhost:3000",
     ];

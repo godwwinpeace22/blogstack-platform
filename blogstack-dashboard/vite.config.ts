@@ -31,7 +31,7 @@ export default defineConfig({
           // Only proxy XHR/fetch API calls (no text/html in Accept).
           const path = (req.url ?? "").split("?")[0]!;
           const dashboardRoute =
-            /^\/projects(?:\/[^/]+(?:\/(?:api-keys|members|analytics|links|agents|settings|posts\/[^/]+))?)?\/?$/.test(
+            /^\/projects(?:\/[^/]+(?:\/(?:api-keys|members|analytics|links|agents|import|settings|posts\/[^/]+))?)?\/?$/.test(
               path,
             );
           if (dashboardRoute && req.headers.accept?.includes("text/html"))

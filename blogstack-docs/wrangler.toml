@@ -1,8 +1,12 @@
 name = "blogstack-docs"
-account_id = "d37dff02b31097b9581ef596777605dc"
+account_id = "b0f0e66a2278069024bc0627def52a82"
 compatibility_date = "2026-09-14"
 workers_dev = true
 preview_urls = false
+
+[[routes]]
+pattern = "docs.blogstax.dev"
+custom_domain = true
 
 [assets]
 directory = "out"

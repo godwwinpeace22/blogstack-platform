@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "BlogStack",
-  "short_name": "BlogStack",
+  "name": "BlogStax",
+  "short_name": "BlogStax",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#09090b",

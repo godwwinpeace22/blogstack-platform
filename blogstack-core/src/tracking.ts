@@ -44,7 +44,7 @@ export function startBlogAnalytics(options: TrackingOptions): () => void {
   )
     return () => {};
   const endpoint =
-    (options.apiUrl ?? "https://blogstack-app.hidden-silence-2d18.workers.dev").replace(/\/$/, "") +
+    (options.apiUrl ?? "https://app.blogstax.dev").replace(/\/$/, "") +
     "/public/" +
     encodeURIComponent(options.projectSlug) +
     "/events";

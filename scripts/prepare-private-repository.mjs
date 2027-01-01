@@ -26,8 +26,10 @@ for (const directory of [...manifest.workspaces, "docs", "scripts", ".github"]) 
 for (const file of [".gitignore", "README.md", "package.json", "package-lock.json", "launch.env.example", "API_HARDENING_ROADMAP.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md"]) if (existsSync(file)) files.push(file);
 // Compare against known private server/test secrets without printing values.
 const secrets = new Set();
+// Expiry dates such as CF_BACKUP_TOKEN_EXPIRES are public settings, not credentials.
+const isDate = (value) => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(value);
 function collect(value, key = "") {
-  if (typeof value === "string" && /token|secret|api.?key|password|cookie/i.test(key) && value.length >= 20) secrets.add(value);
+  if (typeof value === "string" && /token|secret|api.?key|password|cookie/i.test(key) && value.length >= 20 && !isDate(value)) secrets.add(value);
   else if (value && typeof value === "object") for (const [name, child] of Object.entries(value)) collect(child, name);
 }
 for (const file of readdirSync(".launch").filter(name => name.endsWith(".json"))) {

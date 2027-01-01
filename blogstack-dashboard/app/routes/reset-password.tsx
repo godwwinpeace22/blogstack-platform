@@ -1,3 +1,4 @@
+import { AuthBrand } from "../components/auth-brand";
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod/v4";
@@ -38,6 +39,7 @@ function ResetPassword() {
   }
   return (
     <main className="mx-auto max-w-md px-5 py-20">
+      <AuthBrand className="mb-8" />
       <Panel title="Choose a new password">
         {done ? (
           <>

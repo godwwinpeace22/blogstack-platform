@@ -174,7 +174,7 @@ function ProjectsPage() {
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="my-blog"
-                pattern="[a-z0-9-]+"
+                pattern="[a-z0-9\-]+"
               />
               <p className="text-xs text-muted-foreground">
                 Lowercase letters, numbers and hyphens only. Auto-generated if

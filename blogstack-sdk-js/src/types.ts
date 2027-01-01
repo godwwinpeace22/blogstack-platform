@@ -161,6 +161,8 @@ export interface PostList {
 
 export interface CreatePostRequest extends Partial<ArticleMetadata> {
   title: string;
+  /** Original date of an imported article, in unix seconds. Editors only. */
+  originalPublishedAt?: number;
   slug?: string;
   content?: string;
   tagIds?: string[];
@@ -175,7 +177,9 @@ export interface UpdatePostRequest extends Partial<ArticleMetadata> {
 }
 
 export interface SchedulePostRequest {
+  /** Unix seconds, up to a year ahead. */
   scheduledAt: number;
+  revision?: number;
 }
 
 // ─── Media ───────────────────────────────────────────────────────────────────

@@ -1,17 +1,18 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
+import { BrandLogo } from "../components/brand-logo";
 
 export const baseOptions: BaseLayoutProps = {
   nav: {
-    title: <span style={{ fontWeight: 700 }}>BlogStack</span>,
+    title: <BrandLogo />,
   },
   links: [
     {
       text: "Home",
-      url: "https://blogstack-site.hidden-silence-2d18.workers.dev",
+      url: "https://blogstax.dev",
     },
     {
       text: "Dashboard",
-      url: "https://blogstack-app.hidden-silence-2d18.workers.dev",
+      url: "https://app.blogstax.dev",
     },
   ],
 };

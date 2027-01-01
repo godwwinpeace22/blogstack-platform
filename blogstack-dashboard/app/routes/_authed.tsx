@@ -12,6 +12,7 @@ import { Button } from "@blogstack/ui";
 import { authClient, useSession } from "../lib/auth-client";
 import { api } from "../lib/api";
 import { AccountProvider, useActiveAccount } from "../lib/account-context";
+import { BrandLogo } from "../components/brand-logo";
 export const Route = createFileRoute("/_authed")({ component: Authenticated });
 function Authenticated() {
   const { data: session, isPending } = useSession(),
@@ -46,6 +47,11 @@ function Workspace({
     branding = project.data?.branding;
   const projectOnly =
     !!project.data && !accounts.some((a) => a.id === project.data!.accountId);
+  const customBranding = !!(
+    branding?.logoUrl ||
+    (branding?.workspaceName &&
+      !["BlogStax", "BlogStack"].includes(branding.workspaceName))
+  );
   const paused = project.data
     ? !project.data.canWrite
     : !!account.data?.trialEndsAt && !account.data.canWrite;
@@ -70,16 +76,28 @@ function Workspace({
     <div className="min-h-screen lg:flex">
       <aside className="flex flex-col gap-5 border-b bg-card p-5 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:border-r">
         <div className="flex items-center gap-3">
-          {branding?.logoUrl ? (
-            <img
-              src={branding.logoUrl}
-              alt=""
-              className="h-9 w-9 rounded object-contain"
-            />
-          ) : null}
-          <span className="text-xl font-semibold">
-            {branding?.workspaceName ?? "BlogStack"}
-          </span>
+          {customBranding ? (
+            <>
+              {branding?.logoUrl ? (
+                <img
+                  src={branding.logoUrl}
+                  alt=""
+                  className="h-9 w-9 rounded object-contain"
+                />
+              ) : null}
+              <span className="text-xl font-semibold">
+                {branding?.workspaceName ?? "BlogStax"}
+              </span>
+            </>
+          ) : (
+            <Link
+              to="/projects"
+              aria-label="BlogStax home"
+              className="rounded focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              <BrandLogo />
+            </Link>
+          )}
         </div>
         {!projectOnly && accounts.length > 1 ? (
           <label className="text-xs text-muted-foreground">

@@ -14,13 +14,13 @@ import PublishingOwnership from "../components/PublishingOwnership.astro";
 import AiAssistance from "../components/AiAssistance.astro";
 import SetupAssistant from "../components/SetupAssistant.astro";
 import Hosting from "../components/Hosting.astro";
-import { PLANS } from "@blogstack/core";
+import { BETA_LIMITS, PLANS } from "@blogstack/core";
 import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
 ---
 
 <Layout
-  title="BlogStack | Add a blog to your existing website"
-  description="Write in BlogStack and publish at yoursite.com/blog. Get editable blog pages, private drafts, SEO checks, and reader analytics. Managed hosting or self-host on Cloudflare."
+  title="BlogStax | Client blogs inside the websites you build"
+  description="For agencies and freelancers. Add a blog to a client’s existing site, match its design, and give the client a simple editor. No WordPress install to maintain. Free during the founding beta."
 >
   <Navbar/>
 
@@ -31,15 +31,15 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
 
       <div class="hero-badge">
         <div class="hero-badge-dot"></div>
-        Open-source blog publishing
+        Founding beta · free while it runs
       </div>
 
-      <h1>Add a blog to<br /><em>the site you built.</em></h1>
-      <p class="hero-sub">Publish at <strong>yoursite.com/blog</strong> with editable pages, SEO, and opt-in analytics.</p>
+      <h1>Give clients a blog<br /><em>inside the site you built.</em></h1>
+      <p class="hero-sub">They write in a simple editor. Posts appear at <strong>theirsite.com/blog</strong> in your design, with no WordPress install to maintain.</p>
       <p class="hero-framework"><a href={DOCS_URL + "/docs/quickstart"}>Next.js starter</a>. <a href={DOCS_URL + "/docs/sdk"}>JavaScript SDK</a> and <a href={DOCS_URL + "/docs/api-reference"}>JSON API</a> for other frameworks.</p>
 
       <div class="hero-actions">
-        <a href={ACCESS_URL} class="btn btn-primary">Start free trial</a>
+        <a href={ACCESS_URL} class="btn btn-primary">{ACCESS_LABEL}</a>
         <a href={DEMO_URL} class="btn btn-demo">See it on a live site <span aria-hidden="true">↗</span></a>
       </div>
 
@@ -51,7 +51,7 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
               <div class="code-dot"></div>
               <div class="code-dot"></div>
             </div>
-            <span class="code-filename">How BlogStack works</span>
+            <span class="code-filename">How BlogStax works</span>
             <div class="code-tabs">
               <button type="button" class="code-tab active" data-tab-target="editor" aria-controls="tab-editor" aria-pressed="true">Publish</button>
               <button type="button" class="code-tab" data-tab-target="sdk" aria-controls="tab-sdk" aria-pressed="false">Install</button>
@@ -62,16 +62,15 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
             <PublishingFlow />
           </div>
           <div id="tab-sdk" class="tab-content">
-<pre>npm install @blogstack/sdk @blogstack/ui
+<pre>Copy the install command from your BlogStax dashboard
+and run it in your Next.js project.
 
-1. Create a BlogStack project
-2. Copy the Next.js reference routes
-3. Set your project slug and website URL
-4. Publish your first story
+Adding 10 files to app/blog
 
 ✓ Blog index and article pages at /blog
 ✓ Search metadata, sitemap and RSS
-✓ Pages styled to match your site</pre>
+✓ Your site’s own font and colors, light or dark
+✓ Nothing else in your project is changed</pre>
           </div>
           <div id="tab-components" class="tab-content">
 <pre><span class="t-keyword">import</span> { <span class="t-type">Blog</span> } <span class="t-keyword">from</span> <span class="t-str">'@/components/ui/blog'</span>
@@ -94,11 +93,11 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
     </div>
 
     <div class="stats-bar">
-      <div class="stat"><div class="stat-num">/blog</div><div class="stat-label">On your own domain</div></div>
-      <div class="stat"><div class="stat-num">0</div><div class="stat-label">Redeploys to publish<br />with the Next.js starter</div></div>
+      <div class="stat"><div class="stat-num">/blog</div><div class="stat-label">On the client’s own domain</div></div>
+      <div class="stat"><div class="stat-num">1</div><div class="stat-label">Command to add it<br />to a Next.js site</div></div>
       <div class="stat"><div class="stat-num">MIT</div><div class="stat-label">The whole platform</div></div>
-      <div class="stat"><div class="stat-num">${PLANS.solo.monthly}</div><div class="stat-label">Cloud starting price per month</div></div>
-      <div class="stat"><div class="stat-num">{PLANS.growth.storageBytes / 1e9} GB</div><div class="stat-label">Media storage on Growth</div></div>
+      <div class="stat"><div class="stat-num">$0</div><div class="stat-label">During the founding beta<br />No card needed</div></div>
+      <div class="stat"><div class="stat-num">{PLANS.studio.maxProjects}</div><div class="stat-label">Client blogs<br />in one account</div></div>
     </div>
 
     <LiveDemo />
@@ -108,8 +107,8 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
 
     <section id="components" class="reveal">
       <div class="section-label">How it works</div>
-      <h2 class="section-title">Build the pages once.<br /><em>Publish from the editor.</em></h2>
-      <p class="section-sub">Install the blog pages in your website, then use the publishing dashboard for posts, images, and edits. Everyday updates happen in the editor.</p>
+      <h2 class="section-title">Build the pages once.<br /><em>Hand over the editor.</em></h2>
+      <p class="section-sub">Add the blog pages to your client’s codebase and style them like everything else. Your client signs in to write, and never needs to touch the code or ask you to change a typo.</p>
 
       <div class="pillars">
         <div class="pillar">
@@ -148,7 +147,7 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
           <div class="pillar-header"><div class="pillar-tag">Publishing dashboard</div><div class="pillar-num">03</div></div>
           <div class="pillar-body">
             <h3>Dashboard</h3>
-            <p>Draft a new post or revise an existing one in private. When you’re ready, publish it yourself or invite editors to help.</p>
+            <p>Invite a client to their own blog and nothing else. They draft in private, preview the post, and publish it when they’re ready.</p>
             <div class="pillar-features">
               <div class="pillar-feature">Author roles and invitations</div>
               <div class="pillar-feature">Permissions for each blog</div>
@@ -222,10 +221,10 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
         <div class="showcase-info">
           <div class="section-label">Next.js integration</div>
           <h2 class="section-title showcase-title">Get your first post<br /><em>to /blog.</em></h2>
-          <p class="section-sub showcase-sub">The Next.js starter includes an index, article pages, a sitemap, and RSS. Add the routes to your existing project and connect them to your BlogStack workspace.</p>
+          <p class="section-sub showcase-sub">One command adds the index, article pages, a sitemap, and RSS to an existing Next.js project. It works with or without Tailwind, in TypeScript or JavaScript.</p>
 
           <div class="showcase-step"><div class="step-num" aria-hidden="true">1</div><div class="step-content"><h4>Create a blog</h4><p>Choose a project slug and set the address your readers will visit.</p></div></div>
-          <div class="showcase-step"><div class="step-num" aria-hidden="true">2</div><div class="step-content"><h4>Add the routes</h4><p>Copy the starter into your site and set the project slug and API URL.</p></div></div>
+          <div class="showcase-step"><div class="step-num" aria-hidden="true">2</div><div class="step-content"><h4>Run the command</h4><p>Copy it from your dashboard. It adds one folder, and never overwrites your files.</p></div></div>
           <div class="showcase-step"><div class="step-num" aria-hidden="true">3</div><div class="step-content"><h4>Publish the first post</h4><p>Preview your draft in the editor, publish it, and open the article on your website.</p></div></div>
           <a class="m-link" href={DOCS_URL+"/docs/quickstart"}>Follow the Next.js quickstart</a>
         </div>
@@ -233,19 +232,19 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
         <div class="code-window showcase-window">
           <div class="code-titlebar">
             <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
-            <span class="code-filename">.env.local</span>
+            <span class="code-filename">app/blog</span>
           </div>
-<pre>BLOGSTACK_PROJECT_SLUG=acme
-BLOGSTACK_API_URL=https://blogstack-app.hidden-silence-2d18.workers.dev
-SITE_URL=https://your-website.example
+<pre>layout.tsx
+page.tsx
+[slug]/page.tsx
+sitemap.xml/route.ts
+feed.xml/route.ts
 
-<span class="t-comment">// Native Next.js routes</span>
-app/blog/page.tsx
-app/blog/[slug]/page.tsx
-app/blog/sitemap.xml/route.ts
-app/blog/feed.xml/route.ts
+<span class="t-comment">// Spacing, corners and heading font</span>
+blogstax.css
 
-<span class="t-comment">// Merge the blog sitemap into your existing robots config.</span></pre>
+<span class="t-comment">// Your blog's slug and address</span>
+_blogstax/config.ts</pre>
         </div>
       </div>
     </section>
@@ -265,9 +264,9 @@ app/blog/feed.xml/route.ts
 
     <section id="pricing" class="reveal">
       <div class="pricing-intro">
-        <div class="section-label pricing-label">BlogStack Cloud pricing</div>
-        <h2 class="section-title">One blog or <em>an entire portfolio.</em></h2>
-        <p class="section-sub pricing-sub">Solo covers one blog. Studio and Growth include unlimited blogs and custom branding, and Growth has {PLANS.growth.storageBytes / 1e9} GB for media.</p>
+        <div class="section-label pricing-label">Free now · prices after the beta</div>
+        <h2 class="section-title">One site or <em>all your clients.</em></h2>
+        <p class="section-sub pricing-sub">Everything is free during the founding beta. These are the prices you can choose from when it ends. We’ll email you at least {BETA_LIMITS.noticeDays} days before, and nothing is charged automatically.</p>
       </div>
 
       <PricingPlans/>
@@ -279,8 +278,8 @@ app/blog/feed.xml/route.ts
     <div class="m-rule"></div>
 
     <div class="cta-section reveal">
-      <h2>Publish your first post<br /><em>on your own site.</em></h2>
-      <p>Try BlogStack Cloud for 14 days without a card, or read the quickstart and see how the pages fit into your project.</p>
+      <h2>Put a blog on your<br /><em>next client site.</em></h2>
+      <p>Join the founding beta free, without a card. Or read the quickstart first and see how the pages fit into your project.</p>
       <div class="cta-actions-row">
         <a href={ACCESS_URL} class="btn btn-primary cta-btn">{ACCESS_LABEL}</a>
         <a href={DOCS_URL+"/docs/quickstart"} class="btn btn-ghost cta-btn">Read the quickstart</a>
@@ -516,6 +515,7 @@ app/blog/feed.xml/route.ts
     }
 
     .hero-actions {
+      position: relative;
       animation: fadeUp 0.6s 0.3s ease both;
     }
 
@@ -906,7 +906,7 @@ app/blog/feed.xml/route.ts
 
     .pricing-intro {
       text-align: center;
-      margin-bottom: 0;
+      margin-bottom: 44px;
     }
 
     .pricing-label {

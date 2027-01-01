@@ -19,6 +19,10 @@ export interface AccountAccess {
   pending_interval: string | null;
   purged_at: number | null;
   internal_access: number;
+  /** 1 while this unpaid hosted account is covered by the founding beta. */
+  on_beta: number;
+  beta_ends_at: number | null;
+  covered_until: number;
   self_hosted: number;
   ai_credits: number;
   link_checks: number;
@@ -66,7 +70,12 @@ export function usagePeriod(
       ) / 1000,
     );
   const start = access.period_anchor ?? access.trial_started_at ?? now;
-  if (!access.paid_through && !access.internal_access && !access.self_hosted)
+  if (
+    !access.paid_through &&
+    !access.internal_access &&
+    !access.self_hosted &&
+    !access.on_beta
+  )
     return access.trial_started_at ?? start;
   const anchor = new Date(start * 1000);
   const month = new Date(now * 1000);

@@ -4,14 +4,19 @@ import {
   type models,
   type Polar,
 } from "@polar-sh/sdk/2026-10";
-import { PLANS, type Plan, type BillingInterval } from "@blogstack/core";
+import {
+  LISTED_PLANS,
+  PLANS,
+  type Plan,
+  type BillingInterval,
+} from "@blogstack/core";
 import { HTTPException } from "hono/http-exception";
 import { accountAccess, accountUsage } from "./entitlements.js";
 import type { Bindings } from "../types.js";
 
 export function billingReady(env: Bindings): boolean {
   if (env.DEPLOYMENT_MODE === "self_hosted") return false;
-  const products = Object.keys(PLANS).flatMap((plan) =>
+  const products = LISTED_PLANS.flatMap((plan) =>
     ["MONTH", "YEAR"].map(
       (interval) =>
         env[
@@ -27,7 +32,7 @@ export function billingReady(env: Bindings): boolean {
     !!env.POLAR_ACCESS_TOKEN &&
     !!env.POLAR_WEBHOOK_SECRET &&
     products.every(Boolean) &&
-    new Set(products).size === 6 &&
+    new Set(products).size === products.length &&
     !!env.RESEND_API_KEY &&
     !!env.AI &&
     !!env.LINK_SCANNER &&
@@ -44,7 +49,9 @@ function requireBillingReady(env: Bindings) {
 }
 export function polar(env: Bindings): Polar {
   if (env.DEPLOYMENT_MODE === "self_hosted")
-    throw new HTTPException(409, { message: "Self-hosted workspaces do not use BlogStack subscriptions" });
+    throw new HTTPException(409, {
+      message: "Self-hosted workspaces do not use BlogStax subscriptions",
+    });
   if (!env.POLAR_ACCESS_TOKEN)
     throw new HTTPException(503, { message: "Billing is not available yet" });
   return createPolar({
@@ -129,6 +136,10 @@ export async function checkout(
   interval: BillingInterval,
 ) {
   requireBillingReady(env);
+  if (!PLANS[plan].listed)
+    throw new HTTPException(409, {
+      message: "Contact us to arrange this plan",
+    });
   const client = polar(env),
     lock = "billing:" + accountId,
     token = await acquire(env, lock);
@@ -227,6 +238,11 @@ export async function changePlan(
     const access = await accountAccess(env, accountId);
     if (!access.provider_subscription_id)
       throw new HTTPException(409, { message: "Start a subscription first" });
+    // Arranged plans have no catalog price, so a change cannot be prorated.
+    if (!PLANS[plan].listed || !PLANS[access.plan].listed)
+      throw new HTTPException(409, {
+        message: "Contact us to change this plan",
+      });
     // SQL triggers validate and reserve target resource capacity atomically.
     await env.MAIN_DB.prepare(
       "UPDATE account_billing SET pending_plan=?,pending_interval=?,updated_at=unixepoch() WHERE account_id=?",

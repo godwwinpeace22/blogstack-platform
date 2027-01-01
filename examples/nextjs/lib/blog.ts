@@ -2,7 +2,7 @@ import "server-only";
 import { BlogStackClient } from "@blogstack/sdk";
 export const projectSlug = process.env.BLOGSTACK_PROJECT_SLUG || "your-project";
 export const apiUrl =
-  process.env.BLOGSTACK_API_URL || "https://blogstack-app.hidden-silence-2d18.workers.dev";
+  process.env.BLOGSTACK_API_URL || "https://app.blogstax.dev";
 export const siteUrl = (
   process.env.SITE_URL || "http://localhost:3003"
 ).replace(/\/+$/, "");

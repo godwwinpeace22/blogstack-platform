@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/d1";
 import * as authSchema from "./auth-schema.js";
 import { sendEmail } from "./email.js";
+import { appOrigins } from "./app-origins.js";
 import type { Bindings } from "../types.js";
 
 export function initAuth(env: Bindings, baseURL?: string) {
@@ -56,7 +57,7 @@ export function initAuth(env: Bindings, baseURL?: string) {
       enabled: true,
       requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) =>
-        mail(user.email, "Reset your BlogStack password", url),
+        mail(user.email, "Reset your BlogStax password", url),
       revokeSessionsOnPasswordReset: true,
     },
     emailVerification: {
@@ -67,16 +68,16 @@ export function initAuth(env: Bindings, baseURL?: string) {
         let destination = env.FRONTEND_URL + "/projects";
         try {
           const candidate = new URL(callback || destination, env.FRONTEND_URL);
-          if (candidate.origin === new URL(env.FRONTEND_URL).origin)
+          if (appOrigins(env).includes(candidate.origin))
             destination = candidate.href;
         } catch {
           /* use the configured dashboard */
         }
         link.searchParams.set("callbackURL", destination);
-        await mail(user.email, "Verify your BlogStack email", link.href);
+        await mail(user.email, "Verify your BlogStax email", link.href);
       },
     },
-    trustedOrigins: [env.FRONTEND_URL],
+    trustedOrigins: appOrigins(env),
   });
 }
 export type AuthInstance = ReturnType<typeof initAuth>;

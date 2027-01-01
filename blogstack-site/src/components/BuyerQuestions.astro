@@ -2,14 +2,26 @@
 import { DOCS_URL } from "../lib/site";
 const questions = [
   {
+    question: "What does my client see?",
+    answer: "A workspace with only their blog in it, where they can write, add images, preview, and publish. It carries your workspace name and logo. The shared sign-in and account pages say BlogStax.",
+    href: DOCS_URL + "/docs/components#branding",
+    link: "Read about branding",
+  },
+  {
     question: "Do I need to redeploy for every post?",
-    answer: "The Next.js starter fetches articles when someone visits a page. Publish a change in the dashboard and it’s available on the next request.",
+    answer: "No. Publish in the dashboard and the post appears on the site within about a minute.",
     href: DOCS_URL + "/docs/quickstart#rendering-and-navigation",
-    link: "See how the starter renders posts",
+    link: "See how posts are refreshed",
+  },
+  {
+    question: "Can I bring a client’s WordPress posts?",
+    answer: "Yes. Import the WordPress export file, and posts keep their text, images, dates, and addresses. You get a redirects file for links that move. Tables, forms, and shortcodes need a quick check.",
+    href: DOCS_URL + "/docs/wordpress",
+    link: "Read the import guide",
   },
   {
     question: "Do I need to move my website to Cloudflare?",
-    answer: "Your frontend can stay with its current host. Use BlogStack Cloud or run the publishing backend in your own Cloudflare account.",
+    answer: "Your frontend can stay with its current host. Use BlogStax Cloud or run the publishing backend in your own Cloudflare account.",
     href: DOCS_URL + "/docs/self-hosting",
     link: "Read the self-hosting guide",
   },

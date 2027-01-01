@@ -91,7 +91,7 @@ if (process.argv.includes("--signup") && !fixture.registered) {
   const result = await api(
     "/api/auth/sign-up/email",
     {
-      name: "BlogStack Launch Test",
+      name: "BlogStax Launch Test",
       email: fixture.email,
       password: fixture.password,
       callbackURL: base + "/projects",
@@ -114,7 +114,7 @@ if (process.argv.includes("--resend") && !fixture.resent) {
   console.log("PASS verification resend request");
 }
 if (process.argv.includes("--verify") && !fixture.verified) {
-  const email = await findEmail("Verify your BlogStack email");
+  const email = await findEmail("Verify your BlogStax email");
   const response = await fetch(linkFrom(email, "/api/auth/verify-email"), {
     redirect: "manual",
     signal: AbortSignal.timeout(30000),
@@ -145,7 +145,7 @@ if (process.argv.includes("--request-reset") && !fixture.resetRequested) {
   console.log("PASS password reset request");
 }
 if (process.argv.includes("--reset") && !fixture.reset) {
-  const email = await findEmail("Reset your BlogStack password");
+  const email = await findEmail("Reset your BlogStax password");
   const response = await fetch(linkFrom(email, "/api/auth/reset-password/"), {
     redirect: "manual",
     signal: AbortSignal.timeout(30000),
@@ -197,7 +197,7 @@ if (process.argv.includes("--invite") && !fixture.invitation) {
   console.log("PASS queued invitation to the operator's test account");
 }
 if (process.argv.includes("--accept") && !fixture.accepted) {
-  const email = await findEmail("You've been invited to BlogStack");
+  const email = await findEmail("You've been invited to BlogStax");
   const link = linkFrom(email, "/invite/");
   assert.equal(link.pathname.split("/").pop(), fixture.invitation.token);
   await api("/invitations/" + fixture.invitation.token + "/accept", {});
@@ -213,7 +213,7 @@ if (process.argv.includes("--accept") && !fixture.accepted) {
   );
 }
 if (process.argv.includes("--lifecycle") && !fixture.checks.lifecycle) {
-  const email = await findEmail("Your BlogStack trial ends soon");
+  const email = await findEmail("Your BlogStax trial ends soon");
   fixture.checks.lifecycle = {
     emailId: email.id,
     lastEvent: email.last_event,
@@ -233,7 +233,7 @@ if (process.argv.includes("--report")) {
   const verificationEmails = [];
   for (const item of list.data.filter(
     (e) =>
-      e.subject === "Verify your BlogStack email" &&
+      e.subject === "Verify your BlogStax email" &&
       e.from.includes("noreply@mail.boldlaunchstudio.com") &&
       e.to.includes(fixture.email) &&
       Date.parse(e.created_at) >= Date.parse(fixture.startedAt) - 1000,

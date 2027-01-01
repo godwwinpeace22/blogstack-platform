@@ -1,4 +1,27 @@
-# BlogStack implementation and setup verification
+# BlogStax implementation and setup verification
+
+## Domain migration — 26 November 2026
+
+The live website, dashboard/API, documentation, media, registry and approved published demo now run in the hello@boldlaunchstudio.com Cloudflare account.
+
+| Service | Canonical URL |
+| --- | --- |
+| Website | https://blogstax.dev |
+| Dashboard and API | https://app.blogstax.dev |
+| Documentation | https://docs.blogstax.dev/docs/quickstart |
+| Media | https://cdn.blogstax.dev |
+| Component registry | https://registry.blogstax.dev/r/blog-post.json |
+| Published demo | https://demo.blogstax.dev/blog |
+
+Source and destination exports matched every row and schema object: 36 application tables (100 rows) and four operations tables (17 rows), with no foreign-key violations. All 32 media/backup objects matched SHA-256 and metadata. The approved demo canonical URL was then updated in its project settings. Source databases and storage remain available as recovery copies; old schedulers and consumers are disabled.
+
+HTTPS, canonical URLs, www redirects, legacy paths, demo RSS/sitemap, logos and favicons passed verification. Desktop/mobile checks covered the three main apps and 30 public pages. Sign-in origin checks accept only configured app origins; existing accounts remain and users sign in again on the new hostname. Pilot signup and disabled sandbox checkout were preserved. Mail DNS and the verified transactional sender mailbox were preserved.
+
+A fresh destination backup completed, its database restored into isolated SQLite with all 23 entitlement triggers and both entitlement views intact, and its media passed checksum validation.
+
+Evidence: artifacts/verification/blogstax-domain-2026-11-26. Private database exports, object copies, credentials and restore evidence remain under .launch/account-migration-2026-11-26.
+
+## Earlier installation acceptance — 19 November 2026
 
 Updated 19 November 2026. BlogStack is deployed as a private Cloudflare preview. Signup is limited to the verified operator and invited clients; public signup and checkout remain closed. No customer payment has been taken.
 

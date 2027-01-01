@@ -113,6 +113,8 @@ test("sampling-aware aggregates clamp retention and snapshots replace rather tha
   f.sql.run(
     "UPDATE account_billing SET plan='solo' WHERE account_id='account'",
   );
+  // Shorter than every current plan, so the clamp itself is exercised.
+  f.sql.run("UPDATE launch_plans SET analytics_days=30 WHERE id='solo'");
   const queries: string[] = [],
     original = globalThis.fetch;
   const day = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
@@ -214,8 +216,8 @@ test("external scan quota is account-wide, exact and cached across blogs", async
     "UPDATE account_billing SET plan='solo' WHERE account_id='account'",
   );
   const a = await accountAccess(f.env, "account");
-  await reserveUsage(f.env, a, "fill", "links", 98);
-  await settleUsage(f.env, "fill", 98);
+  await reserveUsage(f.env, a, "fill", "links", 2498);
+  await settleUsage(f.env, "fill", 2498);
   f.sql.run("DELETE FROM external_link_cache");
   f.sql.run("UPDATE post_links SET checked_at=NULL");
   f.sql.run(
@@ -223,7 +225,7 @@ test("external scan quota is account-wide, exact and cached across blogs", async
   );
   id = await startLinkScan(f.env, "p1");
   await processLinkScan(f.env, id);
-  expect((await usage(f.env, a)).links).toBe(100);
+  expect((await usage(f.env, a)).links).toBe(2500);
   expect(
     (f.sql.query("SELECT status FROM link_checks WHERE id=?").get(id) as any)
       .status,

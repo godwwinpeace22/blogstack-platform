@@ -52,7 +52,7 @@ function requestInit(signal?: AbortSignal): RequestInit | undefined {
  */
 export function createBlogClient({
   projectSlug,
-  apiUrl = "https://blogstack-app.hidden-silence-2d18.workers.dev",
+  apiUrl = "https://app.blogstax.dev",
   fetch: request = globalThis.fetch,
 }: CreateBlogClientOptions): BlogDataSource {
   if (!projectSlug.trim()) throw new Error("projectSlug is required.");

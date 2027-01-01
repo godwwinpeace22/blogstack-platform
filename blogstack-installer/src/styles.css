@@ -1,0 +1,26 @@
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities) source(none);
+@custom-variant dark (&:where(.blogstax-dark *));
+/* Colors follow the website's own text color, on light and dark pages. */
+@theme inline {
+  --font-sans: inherit;
+  --font-serif: var(--blogstax-heading-font);
+  --color-background: transparent;
+  --color-foreground: currentColor;
+  --color-card: transparent;
+  --color-card-foreground: currentColor;
+  --color-primary: color-mix(in srgb, currentColor 14%, transparent);
+  --color-primary-foreground: currentColor;
+  --color-secondary: color-mix(in srgb, currentColor 8%, transparent);
+  --color-secondary-foreground: currentColor;
+  --color-muted: color-mix(in srgb, currentColor 7%, transparent);
+  --color-muted-foreground: color-mix(in srgb, currentColor 72%, transparent);
+  --color-accent: color-mix(in srgb, currentColor 10%, transparent);
+  --color-accent-foreground: currentColor;
+  --color-border: color-mix(in srgb, currentColor 22%, transparent);
+  --color-input: color-mix(in srgb, currentColor 40%, transparent);
+  --color-ring: currentColor;
+  --radius-sm: calc(var(--blogstax-radius) - 4px);
+  --radius-md: calc(var(--blogstax-radius) - 2px);
+  --radius-lg: var(--blogstax-radius);
+}

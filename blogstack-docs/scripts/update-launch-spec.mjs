@@ -19,7 +19,7 @@ const body = (schema) => ({
 const object = (properties) => ({ type: "object", properties });
 spec.info.version = "0.2.0";
 spec.info.description =
-  "BlogStack paid launch API. Management requires a verified session or scoped project key. Public delivery uses published snapshots only. Billing and AI proposal review require a human session. Legacy plan labels never grant paid access.";
+  "BlogStax paid launch API. Management requires a verified session or scoped project key. Public delivery uses published snapshots only. Billing and AI proposal review require a human session. Legacy plan labels never grant paid access.";
 spec.tags = spec.tags.filter((t) => t.name !== "webhooks");
 for (const t of spec.tags)
   if (t.name === "posts")
@@ -29,7 +29,6 @@ for (const name of ["billing", "seo", "links", "analytics", "agent-runs"])
 for (const p of Object.keys(spec.paths))
   if (
     p.includes("/webhooks") ||
-    p.endsWith("/schedule") ||
     p.startsWith("/draft/")
   )
     delete spec.paths[p];
@@ -44,9 +43,9 @@ s.Plan = {
   type: "string",
   enum: ["solo", "studio", "growth"],
   description:
-    "Shared billing-account plan. Studio/Growth have unlimited blogs. Canonical prices and allowances are returned by /public/plans.",
+    "Shared billing-account plan. solo is sold as Site, studio as Agency; growth is arranged individually. Canonical prices and allowances are returned by /public/plans.",
 };
-s.PostStatus = { type: "string", enum: ["draft", "published"] };
+s.PostStatus = { type: "string", enum: ["draft", "scheduled", "published"] };
 delete s.Account.properties.stripeId;
 s.Account.properties.canWrite = boolean;
 s.AccountDetail = {
@@ -85,7 +84,7 @@ Object.assign(s.ProjectSettings.properties, {
   analyticsEnabled: boolean,
 });
 s.ProjectSettings.properties.robotsTxt.description =
-  "Legacy stored preference. Preserve and configure robots in the host website; BlogStack does not overwrite it.";
+  "Legacy stored preference. Preserve and configure robots in the host website; BlogStax does not overwrite it.";
 const metadata = {
   excerpt: nullable,
   coverImage: nullable,
@@ -153,9 +152,11 @@ s.BillingStatus = object({
   interval: { type: ["string", "null"], enum: ["month", "year", null] },
   status: {
     type: "string",
-    enum: ["active", "trialing", "expired", "not_started"],
+    enum: ["active", "beta", "trialing", "expired", "not_started"],
   },
   canWrite: boolean,
+  beta: boolean,
+  betaEndsAt: { type: ["integer", "null"] },
   configured: boolean,
   usage: { type: "object" },
   limits: { type: "object" },
@@ -432,8 +433,26 @@ spec.paths["/billing/webhooks/polar"].post.parameters = [
   "webhook-signature",
 ].map((name) => ({ name, in: "header", required: true, schema: str }));
 
+op(
+  "/projects/{projectId}/posts/{postId}/schedule",
+  "post",
+  "Publish an unpublished article at a future time",
+  "posts",
+  ref("Post"),
+  object({ scheduledAt: integer, revision: integer }),
+  "Editors only. scheduledAt is in unix seconds, up to a year ahead. The latest saved draft is published. Call unpublish to cancel.",
+);
+op(
+  "/projects/{projectId}/media/import",
+  "post",
+  "Copy a public image into the library",
+  "media",
+  ref("Media"),
+  object({ url: str }),
+  "Editors only. JPEG, PNG, GIF, WebP or AVIF up to 10 MiB from a public address.",
+);
 spec.paths["/projects"].post.description =
-  "Creates a blog in the selected billing account. Solo allows one blog. Studio and Growth have no numerical blog cap. The first owned blog starts the 14-day Studio trial.";
+  "Creates a blog in the selected billing account. Site allows one blog and Agency ten. Blogs created during the founding beta do not expire while it runs.";
 s.CreateProjectRequest.required = ["name"];
 s.CreateProjectRequest.properties.settings = ref("ProjectSettings");
 spec.paths["/projects/{projectId}/posts/{postId}/unpublish"].post.summary =

@@ -149,7 +149,7 @@ app.post(
     await enqueue(c.env, "email", {
       from: c.env.EMAIL_FROM,
       to: email,
-      subject: `You've been invited to ${project?.name ?? "a project"} on BlogStack`,
+      subject: `You've been invited to ${project?.name ?? "a project"} on BlogStax`,
       html: invitationEmail({
         inviteeName: email,
         inviterName: inviter?.name ?? inviter?.email ?? "Someone",
@@ -224,7 +224,7 @@ app.post(
     await enqueue(c.env, "email", {
       from: c.env.EMAIL_FROM,
       to: invitation.email,
-      subject: `You've been invited to ${project?.name ?? "a project"} on BlogStack`,
+      subject: `You've been invited to ${project?.name ?? "a project"} on BlogStax`,
       html: invitationEmail({
         inviteeName: invitation.email,
         inviterName: inviter?.name ?? inviter?.email ?? "Someone",

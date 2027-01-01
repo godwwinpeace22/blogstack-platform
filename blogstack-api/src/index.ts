@@ -5,8 +5,10 @@ import { cors } from "./middleware/cors.js";
 import { errorHandler, requestId } from "./middleware/error.js";
 import { rateLimitKey } from "./lib/rate-limit.js";
 import { initAuth } from "./lib/auth.js";
+import { appOrigins } from "./lib/app-origins.js";
 import { runLifecycle } from "./lib/lifecycle.js";
 import { drainJobs, processJob } from "./lib/jobs.js";
+import { enqueueDuePosts } from "./lib/publish.js";
 import { requireAuth } from "./middleware/auth.js";
 import { dashboardResponse } from "./lib/dashboard.js";
 import accounts from "./routes/accounts.js";
@@ -43,7 +45,7 @@ app.use("*", async (c, next) => {
     !c.req.path.startsWith("/public/")
   ) {
     const origin = c.req.header("origin");
-    if (!origin || ![c.env.FRONTEND_URL, c.env.API_URL].includes(origin))
+    if (!origin || !appOrigins(c.env).includes(origin))
       return c.json({ error: "Invalid origin", code: "FORBIDDEN" }, 403);
   }
   if (
@@ -72,7 +74,16 @@ app.use("*", async (c, next) => {
       new URL(c.env.API_URL).hostname,
     );
     const mode = c.env.SIGNUP_MODE ?? (local ? "open" : "pilot");
-    if (mode !== "open") {
+    const limit = Number(c.env.SIGNUP_LIMIT) || 0;
+    const full =
+      mode === "open" &&
+      limit > 0 &&
+      ((
+        await c.env.MAIN_DB.prepare(
+          "SELECT COUNT(*) AS total FROM account_billing WHERE trial_started_at IS NOT NULL AND purged_at IS NULL",
+        ).first<{ total: number }>()
+      )?.total ?? 0) >= limit;
+    if (mode !== "open" || full) {
       let email = "";
       try {
         const body = (await c.req.raw.clone().json()) as { email?: unknown };
@@ -88,21 +99,25 @@ app.use("*", async (c, next) => {
         .split(",")
         .map((value) => value.trim().toLowerCase());
       const invited =
-        mode === "pilot" &&
+        mode !== "closed" &&
         (await c.env.MAIN_DB.prepare(
           "SELECT id FROM invitations WHERE lower(email)=? AND accepted_at IS NULL AND expires_at>unixepoch() LIMIT 1",
         )
           .bind(email)
           .first());
-      if (mode === "closed" || (!pilots.includes(email) && !invited))
+      if (mode === "closed" || (!pilots.includes(email) && !invited)) {
+        const message = full
+          ? "The founding beta is full right now. Email hello@boldlaunchstudio.com to join the waiting list."
+          : "Signups are currently limited to invited pilot accounts.";
         return c.json(
           {
-            error: "Signups are currently limited to invited pilot accounts.",
-            message: "Signups are currently limited to invited pilot accounts.",
-            code: "SIGNUP_RESTRICTED",
+            error: message,
+            message,
+            code: full ? "BETA_FULL" : "SIGNUP_RESTRICTED",
           },
           403,
         );
+      }
     }
   }
   return next();
@@ -119,7 +134,7 @@ app.post("/api/resend-verification", async (c) => {
     input.callbackURL || "/projects",
     c.env.FRONTEND_URL,
   );
-  if (callback.origin !== new URL(c.env.FRONTEND_URL).origin)
+  if (!appOrigins(c.env).includes(callback.origin))
     return c.json({ error: "Invalid callback" }, 400);
   const result = await initAuth(
     c.env,
@@ -184,8 +199,8 @@ export default {
       (env.LIFECYCLE_ON_MINUTE_CRON === "true" &&
         Math.floor(controller.scheduledTime / 60000) % 60 === 0)
     )
-      ctx.waitUntil(runLifecycle(env));
-    else ctx.waitUntil(drainJobs(env));
+      ctx.waitUntil(enqueueDuePosts(env).finally(() => runLifecycle(env)));
+    else ctx.waitUntil(enqueueDuePosts(env).finally(() => drainJobs(env)));
     if (
       env.OPERATIONS_ON_MINUTE_CRON === "true" &&
       env.OPERATIONS &&

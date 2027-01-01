@@ -29,6 +29,7 @@ import { Route as AuthedProjectsProjectIdIndexImport } from './routes/_authed/pr
 import { Route as AuthedProjectsProjectIdSettingsImport } from './routes/_authed/projects.$projectId.settings'
 import { Route as AuthedProjectsProjectIdMembersImport } from './routes/_authed/projects.$projectId.members'
 import { Route as AuthedProjectsProjectIdLinksImport } from './routes/_authed/projects.$projectId.links'
+import { Route as AuthedProjectsProjectIdImportImport } from './routes/_authed/projects.$projectId.import'
 import { Route as AuthedProjectsProjectIdApiKeysImport } from './routes/_authed/projects.$projectId.api-keys'
 import { Route as AuthedProjectsProjectIdAnalyticsImport } from './routes/_authed/projects.$projectId.analytics'
 import { Route as AuthedProjectsProjectIdAgentsImport } from './routes/_authed/projects.$projectId.agents'
@@ -144,6 +145,13 @@ const AuthedProjectsProjectIdLinksRoute =
   AuthedProjectsProjectIdLinksImport.update({
     id: '/links',
     path: '/links',
+    getParentRoute: () => AuthedProjectsProjectIdRoute,
+  } as any)
+
+const AuthedProjectsProjectIdImportRoute =
+  AuthedProjectsProjectIdImportImport.update({
+    id: '/import',
+    path: '/import',
     getParentRoute: () => AuthedProjectsProjectIdRoute,
   } as any)
 
@@ -298,6 +306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedProjectsProjectIdApiKeysImport
       parentRoute: typeof AuthedProjectsProjectIdImport
     }
+    '/_authed/projects/$projectId/import': {
+      id: '/_authed/projects/$projectId/import'
+      path: '/import'
+      fullPath: '/projects/$projectId/import'
+      preLoaderRoute: typeof AuthedProjectsProjectIdImportImport
+      parentRoute: typeof AuthedProjectsProjectIdImport
+    }
     '/_authed/projects/$projectId/links': {
       id: '/_authed/projects/$projectId/links'
       path: '/links'
@@ -342,6 +357,7 @@ interface AuthedProjectsProjectIdRouteChildren {
   AuthedProjectsProjectIdAgentsRoute: typeof AuthedProjectsProjectIdAgentsRoute
   AuthedProjectsProjectIdAnalyticsRoute: typeof AuthedProjectsProjectIdAnalyticsRoute
   AuthedProjectsProjectIdApiKeysRoute: typeof AuthedProjectsProjectIdApiKeysRoute
+  AuthedProjectsProjectIdImportRoute: typeof AuthedProjectsProjectIdImportRoute
   AuthedProjectsProjectIdLinksRoute: typeof AuthedProjectsProjectIdLinksRoute
   AuthedProjectsProjectIdMembersRoute: typeof AuthedProjectsProjectIdMembersRoute
   AuthedProjectsProjectIdSettingsRoute: typeof AuthedProjectsProjectIdSettingsRoute
@@ -355,6 +371,7 @@ const AuthedProjectsProjectIdRouteChildren: AuthedProjectsProjectIdRouteChildren
     AuthedProjectsProjectIdAnalyticsRoute:
       AuthedProjectsProjectIdAnalyticsRoute,
     AuthedProjectsProjectIdApiKeysRoute: AuthedProjectsProjectIdApiKeysRoute,
+    AuthedProjectsProjectIdImportRoute: AuthedProjectsProjectIdImportRoute,
     AuthedProjectsProjectIdLinksRoute: AuthedProjectsProjectIdLinksRoute,
     AuthedProjectsProjectIdMembersRoute: AuthedProjectsProjectIdMembersRoute,
     AuthedProjectsProjectIdSettingsRoute: AuthedProjectsProjectIdSettingsRoute,
@@ -427,6 +444,7 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId/agents': typeof AuthedProjectsProjectIdAgentsRoute
   '/projects/$projectId/analytics': typeof AuthedProjectsProjectIdAnalyticsRoute
   '/projects/$projectId/api-keys': typeof AuthedProjectsProjectIdApiKeysRoute
+  '/projects/$projectId/import': typeof AuthedProjectsProjectIdImportRoute
   '/projects/$projectId/links': typeof AuthedProjectsProjectIdLinksRoute
   '/projects/$projectId/members': typeof AuthedProjectsProjectIdMembersRoute
   '/projects/$projectId/settings': typeof AuthedProjectsProjectIdSettingsRoute
@@ -450,6 +468,7 @@ export interface FileRoutesByTo {
   '/projects/$projectId/agents': typeof AuthedProjectsProjectIdAgentsRoute
   '/projects/$projectId/analytics': typeof AuthedProjectsProjectIdAnalyticsRoute
   '/projects/$projectId/api-keys': typeof AuthedProjectsProjectIdApiKeysRoute
+  '/projects/$projectId/import': typeof AuthedProjectsProjectIdImportRoute
   '/projects/$projectId/links': typeof AuthedProjectsProjectIdLinksRoute
   '/projects/$projectId/members': typeof AuthedProjectsProjectIdMembersRoute
   '/projects/$projectId/settings': typeof AuthedProjectsProjectIdSettingsRoute
@@ -476,6 +495,7 @@ export interface FileRoutesById {
   '/_authed/projects/$projectId/agents': typeof AuthedProjectsProjectIdAgentsRoute
   '/_authed/projects/$projectId/analytics': typeof AuthedProjectsProjectIdAnalyticsRoute
   '/_authed/projects/$projectId/api-keys': typeof AuthedProjectsProjectIdApiKeysRoute
+  '/_authed/projects/$projectId/import': typeof AuthedProjectsProjectIdImportRoute
   '/_authed/projects/$projectId/links': typeof AuthedProjectsProjectIdLinksRoute
   '/_authed/projects/$projectId/members': typeof AuthedProjectsProjectIdMembersRoute
   '/_authed/projects/$projectId/settings': typeof AuthedProjectsProjectIdSettingsRoute
@@ -503,6 +523,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/agents'
     | '/projects/$projectId/analytics'
     | '/projects/$projectId/api-keys'
+    | '/projects/$projectId/import'
     | '/projects/$projectId/links'
     | '/projects/$projectId/members'
     | '/projects/$projectId/settings'
@@ -525,6 +546,7 @@ export interface FileRouteTypes {
     | '/projects/$projectId/agents'
     | '/projects/$projectId/analytics'
     | '/projects/$projectId/api-keys'
+    | '/projects/$projectId/import'
     | '/projects/$projectId/links'
     | '/projects/$projectId/members'
     | '/projects/$projectId/settings'
@@ -549,6 +571,7 @@ export interface FileRouteTypes {
     | '/_authed/projects/$projectId/agents'
     | '/_authed/projects/$projectId/analytics'
     | '/_authed/projects/$projectId/api-keys'
+    | '/_authed/projects/$projectId/import'
     | '/_authed/projects/$projectId/links'
     | '/_authed/projects/$projectId/members'
     | '/_authed/projects/$projectId/settings'
@@ -654,6 +677,7 @@ export const routeTree = rootRoute
         "/_authed/projects/$projectId/agents",
         "/_authed/projects/$projectId/analytics",
         "/_authed/projects/$projectId/api-keys",
+        "/_authed/projects/$projectId/import",
         "/_authed/projects/$projectId/links",
         "/_authed/projects/$projectId/members",
         "/_authed/projects/$projectId/settings",
@@ -679,6 +703,10 @@ export const routeTree = rootRoute
     },
     "/_authed/projects/$projectId/api-keys": {
       "filePath": "_authed/projects.$projectId.api-keys.tsx",
+      "parent": "/_authed/projects/$projectId"
+    },
+    "/_authed/projects/$projectId/import": {
+      "filePath": "_authed/projects.$projectId.import.tsx",
       "parent": "/_authed/projects/$projectId"
     },
     "/_authed/projects/$projectId/links": {

@@ -11,6 +11,7 @@ import {
   fieldClass,
   downloadJson,
 } from "../../components/feedback";
+import { ConnectWebsite } from "../../components/connect-website";
 export const Route = createFileRoute("/_authed/projects/$projectId/settings")({
   component: Settings,
 });
@@ -139,8 +140,8 @@ function SettingsForm({ project }: { project: Project }) {
           </fieldset>
           {!project.canCustomizeBranding ? (
             <p className="text-sm text-muted-foreground">
-              Studio and Growth include agency workspace branding. Editable
-              frontend source remains customizable on every plan.
+              Workspace branding is not included in your plan. Editable frontend
+              source remains customizable on every plan.
             </p>
           ) : null}
           <ErrorMessage error={update.error} />
@@ -154,6 +155,12 @@ function SettingsForm({ project }: { project: Project }) {
           </Button>
         </form>
       </Panel>
+      {project.role === "project_admin" ? (
+        <ConnectWebsite
+          slug={project.slug}
+          blogUrl={project.settings?.blogUrl ?? ""}
+        />
+      ) : null}
       <Panel title="Install your blog">
         <p className="text-sm">
           Project slug: <code>{project.slug}</code>
@@ -165,7 +172,7 @@ function SettingsForm({ project }: { project: Project }) {
         </p>
         <a
           className="text-sm underline"
-          href="https://blogstack-docs.hidden-silence-2d18.workers.dev/docs/quickstart"
+          href="https://docs.blogstax.dev/docs/quickstart"
           target="_blank"
           rel="noopener noreferrer"
         >

@@ -77,7 +77,7 @@ export class PostsResource {
       "/projects/" + projectId + "/posts/" + postId + "/preview",
     );
   }
-  /** @deprecated Scheduled publishing is unavailable in the paid launch; the API returns 409. */
+  /** Publish at a future time (unix seconds). Use unpublish() to cancel. */
   schedule(
     projectId: string,
     postId: string,

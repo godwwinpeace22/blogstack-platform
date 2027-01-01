@@ -99,7 +99,7 @@
       "optional": true
     }
   },
-  "homepage": "https://blogstack-docs.hidden-silence-2d18.workers.dev",
+  "homepage": "https://docs.blogstax.dev",
   "publishConfig": {
     "access": "public"
   },

@@ -4,7 +4,7 @@ const links = [{ href: "/features", label: "Features" }, { href: "/pricing", lab
 ---
 <header class="site-header">
   <div class="site-header-inner">
-    <a class="site-brand" href="/" aria-label="BlogStack home"><img src="/brand/blogstack-horizontal-on-dark.svg" alt="BlogStack" width="1000" height="256" /></a>
+    <a class="site-brand" href="/" aria-label="BlogStax home"><img src="/brand/blogstax-horizontal-on-dark.svg" alt="BlogStax" width="920" height="256" /></a>
     <nav class="site-desktop-nav" aria-label="Main navigation">
       {links.map(link => <a href={link.href} aria-current={Astro.url.pathname.replace(/\/$/, "") === link.href ? "page" : undefined}>{link.label}</a>)}
     </nav>
@@ -18,8 +18,8 @@ const links = [{ href: "/features", label: "Features" }, { href: "/pricing", lab
   .site-brand{display:inline-flex;flex-shrink:0;align-items:center;text-decoration:none}
   .site-brand img{display:block;width:156px;height:auto}
   .site-desktop-nav{display:flex;gap:28px;margin:auto;font-size:13px}.site-desktop-nav a,.site-signin{color:var(--text-muted);text-decoration:none}.site-desktop-nav a:hover,.site-desktop-nav a[aria-current],.site-signin:hover{color:var(--text)}
-  .site-actions{display:flex;align-items:center;gap:20px;font-size:13px}.site-access{padding:9px 14px;background:var(--accent);color:var(--bg);border-radius:6px;text-decoration:none;font-weight:600;white-space:nowrap}.site-access:hover{background:var(--accent-dim)}
-  .site-mobile-menu{display:none;position:relative;margin-left:auto}.site-mobile-menu summary{cursor:pointer;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px}.site-mobile-menu nav{position:absolute;top:48px;right:0;min-width:210px;display:grid;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 16px 36px #09090b99}.site-mobile-menu nav a{padding:12px;color:var(--text);font-size:14px;text-decoration:none;border-radius:6px}.site-mobile-menu nav a:hover{background:var(--surface-2)}
+  .site-actions{display:flex;flex-shrink:0;align-items:center;gap:20px;font-size:13px}.site-signin{white-space:nowrap}.site-access{padding:9px 14px;background:var(--accent);color:var(--bg);border-radius:6px;text-decoration:none;font-weight:600;white-space:nowrap}.site-access:hover{background:var(--accent-dim)}
+  .site-mobile-menu{display:none;position:relative;flex-shrink:0;margin-left:auto}.site-mobile-menu summary{cursor:pointer;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;white-space:nowrap}.site-mobile-menu nav{position:absolute;top:48px;right:0;min-width:210px;display:grid;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 16px 36px #09090b99}.site-mobile-menu nav a{padding:12px;color:var(--text);font-size:14px;text-decoration:none;border-radius:6px}.site-mobile-menu nav a:hover{background:var(--surface-2)}
   @media(max-width:900px){.site-header{margin:12px 16px 0;top:12px}.site-header-inner{padding:10px 20px;gap:20px}.site-desktop-nav,.site-access{display:none}.site-actions{margin-left:auto}.site-mobile-menu{display:block;margin-left:0}}
-  @media(max-width:480px){.site-header-inner{padding:10px 14px;gap:12px}.site-brand img{width:132px}}
+  @media(max-width:480px){.site-header-inner{padding:10px 14px;gap:8px}.site-brand img{width:132px}}
 </style>

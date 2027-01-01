@@ -1,0 +1,60 @@
+---
+title: Import from WordPress
+description: Move posts, images, tags and dates from a WordPress export.
+---
+
+## Before you start
+
+In WordPress, open **Tools → Export** and download the file. Choose **All content** to include cover images, or **Posts** for articles only.
+
+In BlogStax, set the blog's website blog URL so links between posts can be updated.
+
+## Import the file
+
+1. Open your blog and choose **Import from WordPress**.
+2. Choose the `.xml` file. BlogStax shows what it found before it saves anything.
+3. Choose whether to copy images, and whether to publish posts that were already public.
+4. Select **Import** and keep the page open until it finishes.
+
+Posts arrive as drafts unless you choose to publish them. If the import stops, choose the same file again. Posts already in the blog are skipped.
+
+## What carries over
+
+- Text, headings, lists, quotes, code and links
+- Images and cover images, up to 10 MB each
+- Categories and tags, both as tags
+- Post addresses and original publish dates
+- Excerpts, and Yoast search titles and descriptions
+
+Links between imported posts point to their new addresses.
+
+## What to check
+
+- **Tables** become plain rows of text.
+- **Embedded players** become links.
+- **Shortcodes and forms** are removed.
+- **Pages, comments and authors** are not imported. Posts belong to the person who runs the import.
+- **Password-protected and private posts** are saved as drafts.
+
+The results list shows each post that needs a look.
+
+## Redirect old addresses
+
+If addresses change, download the redirects file from the results and add it to your website:
+
+```js
+// next.config.mjs
+import { readFileSync } from "node:fs";
+
+const moved = JSON.parse(readFileSync("./blogstax-redirects.json", "utf8"));
+
+export default {
+  async redirects() {
+    return moved;
+  },
+};
+```
+
+This works when the website stays on the same domain. If the domain changes too, add the redirects on the old domain.
+
+Keep the old site running until you've checked the new one.

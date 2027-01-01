@@ -30,8 +30,17 @@ export interface BillingStatus {
   providerStatus: string | null;
   plan: Plan;
   interval: BillingInterval | null;
-  status: "active" | "trialing" | "expired" | "not_started" | "self_hosted";
+  status: 
+    | "active"
+    | "beta"
+    | "trialing"
+    | "expired"
+    | "not_started"
+    | "self_hosted";
   selfHosted?: boolean;
+  /** True while the founding beta covers this account. */
+  beta?: boolean;
+  betaEndsAt?: number | null;
   canWrite: boolean;
   trialEndsAt: number | null;
   paidThrough: number | null;

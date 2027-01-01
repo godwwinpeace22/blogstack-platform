@@ -33,9 +33,10 @@ function ProjectLayout() {
 
       {/* Stats strip */}
       {stats && (
-        <div className="mb-6 grid grid-cols-4 gap-3">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <StatCard label="Total posts" value={stats.postCount} />
           <StatCard label="Published" value={stats.publishedCount} />
+          <StatCard label="Scheduled" value={stats.scheduledCount} />
           <StatCard label="Drafts" value={stats.draftCount} />
           <StatCard label="Views (30d)" value={stats.viewsThisMonth} />
         </div>

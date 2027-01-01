@@ -7,7 +7,7 @@
     "dev": "astro dev --port 3000",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler pages deploy dist",
+    "deploy": "astro build && wrangler deploy",
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx,.astro"
   },

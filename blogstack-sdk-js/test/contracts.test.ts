@@ -75,6 +75,6 @@ test("account updates preserve the complete scoped account contract", async () =
   expect(updated.owner?.name).toBe("Studio owner");
   expect(updated).toEqual(await sdk.accounts.get());
   expect(updated.canWrite).toBe(true);
-  expect(updated.limits.maxProjects).toBeNull();
+  expect(updated.limits.maxProjects).toBe(10);
   expect(updated.usage.blogs).toBe(2);
 });

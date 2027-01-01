@@ -1,0 +1,40 @@
+---
+title: "BlogStax is open: client blogs inside the sites you build"
+description: "What the founding beta includes, what it doesn’t do yet, and what it will cost."
+pubDate: 2027-01-01
+author: "BlogStax"
+tags: ["product"]
+---
+
+You finish a client’s website, and then they ask for a blog.
+
+You can install WordPress beside the site and look after it from then on. You can put posts in the codebase and become the person who fixes every typo. Or you can set up a general-purpose CMS and build the blog yourself.
+
+BlogStax is a smaller answer. You add blog pages to the site you already built. Your client gets an editor. Posts appear at their own `/blog` address, in your design.
+
+## What works today
+
+- **One command for Next.js.** It adds an index, article pages, search, tags, RSS, and a sitemap to an existing site. The blog uses your site’s font and colors, and the files live in your repository.
+- **A private editor for the client.** They draft, add images, preview, and publish now or at a time they choose. An invited client sees only their own blog.
+- **WordPress import.** Bring posts, images, tags, and dates from a WordPress export, and download redirects for addresses that change.
+- **Your name on the workspace.** Add your workspace name and logo, and remove the BlogStax badge from the blog.
+- **SEO and link checks.** Each post has its own search title, description, and structured data. The link checker finds broken links.
+- **Export.** Download posts, drafts, and tags as JSON, along with the original images.
+
+The whole platform is open source under the MIT license. You can [run it in your own Cloudflare account](https://docs.blogstax.dev/docs/self-hosting) instead of using ours.
+
+## What it doesn’t do yet
+
+The ready-made pages are only for Next.js. On another framework, you’ll need to build the pages with our [JavaScript SDK](https://docs.blogstax.dev/docs/sdk) or JSON API.
+
+Two people can’t edit the same post live, and there is no built-in newsletter or comments. You can add your own provider for those.
+
+## What it costs
+
+Nothing during the founding beta, and you don’t need a card.
+
+When the beta ends, one blog will cost $29 a month. An agency account with up to 10 client blogs will cost $99 a month. We’ll email you at least 30 days before, and nothing is charged automatically.
+
+## Try it on a real site
+
+[Join the beta](https://app.blogstax.dev/register), create a blog, and run the command it gives you. The [quickstart](https://docs.blogstax.dev/docs/quickstart) walks through it. If something gets in your way, email [hello@boldlaunchstudio.com](mailto:hello@boldlaunchstudio.com). We want to hear about it.

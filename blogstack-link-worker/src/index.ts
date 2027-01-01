@@ -167,6 +167,83 @@ export async function checkUrl(
   }
   return unknown;
 }
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+/** Trust the bytes, not the remote server's Content-Type. */
+export function imageType(bytes: Uint8Array): string | null {
+  const text = (start: number, end: number) =>
+    String.fromCharCode(...bytes.subarray(start, end));
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return "image/jpeg";
+  if (bytes[0] === 0x89 && text(1, 4) === "PNG") return "image/png";
+  if (["GIF87a", "GIF89a"].includes(text(0, 6))) return "image/gif";
+  if (text(0, 4) === "RIFF" && text(8, 12) === "WEBP") return "image/webp";
+  if (text(4, 8) === "ftyp" && ["avif", "avis"].includes(text(8, 12)))
+    return "image/avif";
+  return null;
+}
+/** Downloads one public image, with the same address checks as link scans. */
+export async function fetchImage(
+  value: string,
+  request: typeof fetch = fetch,
+): Promise<{ bytes: Uint8Array; type: string } | { error: string }> {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return { error: "unsafe" };
+  }
+  try {
+    for (let hop = 0; hop <= 3; hop++) {
+      if (!(await allowed(url, request))) return { error: "unsafe" };
+      const response = await request(url.href, {
+        redirect: "manual",
+        headers: {
+          Accept: "image/avif,image/webp,image/png,image/jpeg,image/gif",
+          "User-Agent": "BlogStax-Importer/1.0",
+        },
+        signal: AbortSignal.timeout(20000),
+      });
+      const location = response.headers.get("location");
+      if (response.status >= 300 && response.status < 400 && location) {
+        await response.body?.cancel();
+        url = new URL(location, url);
+        continue;
+      }
+      if (!response.ok || !response.body) {
+        await response.body?.cancel();
+        return { error: "unavailable" };
+      }
+      if (Number(response.headers.get("content-length")) > MAX_IMAGE_BYTES) {
+        await response.body.cancel();
+        return { error: "too_large" };
+      }
+      const chunks: Uint8Array[] = [];
+      let size = 0;
+      const reader = response.body.getReader();
+      for (;;) {
+        const { done, value: chunk } = await reader.read();
+        if (done) break;
+        size += chunk.length;
+        if (size > MAX_IMAGE_BYTES) {
+          await reader.cancel();
+          return { error: "too_large" };
+        }
+        chunks.push(chunk);
+      }
+      const bytes = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.length;
+      }
+      const type = imageType(bytes);
+      return type ? { bytes, type } : { error: "not_an_image" };
+    }
+  } catch {
+    /* DNS failures, timeouts and refused connections look the same here. */
+  }
+  return { error: "unavailable" };
+}
 export default {
   async fetch(request: Request) {
     if (request.method !== "POST")
@@ -177,6 +254,14 @@ export default {
       const data = JSON.parse(body);
       if (typeof data.url !== "string")
         return new Response(null, { status: 400 });
+      if (new URL(request.url).pathname === "/image") {
+        const image = await fetchImage(data.url);
+        return "error" in image
+          ? Response.json(image, { status: 422 })
+          : new Response(image.bytes as unknown as BodyInit, {
+              headers: { "Content-Type": image.type },
+            });
+      }
       return Response.json(await checkUrl(data.url));
     } catch {
       return new Response(null, { status: 400 });

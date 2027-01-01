@@ -1,12 +1,12 @@
-# BlogStack
+# BlogStax
 
 Open-source blog publishing for personal websites, company publications and agencies. A focused editor, private drafts, native website components, SEO checks, link health, optional reader analytics and reviewable AI suggestions.
 
-The **complete platform is MIT-licensed**: dashboard, publishing API, media service, link scanner, analytics, AI runtime, operations worker, SDK, editor and React components. [View the source](https://github.com/godwwinpeace22/blogstack-platform) or use [BlogStack Cloud](https://blogstack-site.hidden-silence-2d18.workers.dev) for paid managed hosting.
+The **complete platform is MIT-licensed**: dashboard, publishing API, media service, link scanner, analytics, AI runtime, operations worker, SDK, editor and React components. [View the source](https://github.com/godwwinpeace22/blogstack-platform) or use [BlogStax Cloud](https://blogstax.dev) for managed hosting, free during the founding beta.
 
 ## Host it yourself
 
-Install the full backend and dashboard in **your Cloudflare account**. No BlogStack Cloud account, subscription or Polar setup is required. You own the database, media, deployment and provider credentials. Infrastructure and email charges are yours.
+Install the full backend and dashboard in **your Cloudflare account**. No BlogStax Cloud account, subscription or Polar setup is required. You own the database, media, deployment and provider credentials. Infrastructure and email charges are yours.
 
 ```sh
 git clone https://github.com/godwwinpeace22/blogstack-platform.git
@@ -18,7 +18,7 @@ npm run self-host:init -- \
   --account-id YOUR_ACCOUNT_ID \
   --workers-subdomain YOUR_WORKERS_SUBDOMAIN \
   --operator-email you@example.com \
-  --email-from 'BlogStack <noreply@yourdomain.com>'
+  --email-from 'BlogStax <noreply@yourdomain.com>'
 ```
 
 Fill your email/analytics credentials in the generated private `.self-hosted/secrets.json`, then:
@@ -47,11 +47,11 @@ Open `http://localhost:8787`. Local email links appear in the process console; u
 
 The public JavaScript SDK is framework independent. The complete reference uses Next.js App Router with server-rendered articles, metadata, structured data, sitemap and RSS. Editable React components and the BlockNote editor are included.
 
-See [examples/nextjs](examples/nextjs), the [quickstart](https://blogstack-docs.hidden-silence-2d18.workers.dev/docs/quickstart) and the [AI-assisted setup guide](https://blogstack-docs.hidden-silence-2d18.workers.dev/docs/ai-setup). Use your installed API URL when self-hosting.
+See [examples/nextjs](examples/nextjs), the [quickstart](https://docs.blogstax.dev/docs/quickstart) and the [AI-assisted setup guide](https://docs.blogstax.dev/docs/ai-setup). Use your installed API URL when self-hosting.
 
 ## Managed hosting
 
-BlogStack Cloud runs the platform for you, including infrastructure, transactional email, operations and provider integration. Plans are Solo $3/month, Studio $9/month and Growth $19/month, with annual options. Studio and Growth include unlimited blogs; Growth includes 100 GB shared storage. See the [pricing page](https://blogstack-site.hidden-silence-2d18.workers.dev/pricing) for managed allowances.
+BlogStax Cloud runs the platform for you, including infrastructure, transactional email, operations and provider integration. It is free during the founding beta. Afterwards, Site is $29/month for one blog and Agency is $99/month for up to ten client blogs, with annual options. See the [pricing page](https://blogstax.dev/pricing) for managed allowances.
 
 Self-hosted accounts have no trial or subscription expiry. Operators configure their own safety budgets, and authorization, upload validation and human review for AI edits remain enforced.
 

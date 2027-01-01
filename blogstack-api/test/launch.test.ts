@@ -139,27 +139,30 @@ describe("launch entitlements", () => {
         .status,
     ).toBe(403);
   });
-  test("Solo rejects additional blogs, both unlimited plans accept more than five", async () => {
+  test("Site holds one blog, Agency stops at exactly ten, and arranged accounts are uncapped", async () => {
     const f = fixture();
     f.sql.run("DELETE FROM projects WHERE id='p2'");
     paid(f);
     const cookie = await f.session();
-    expect(
-      (await request(f, "/projects", "POST", { name: "Second" }, cookie))
-        .status,
-    ).toBe(409);
-    for (const plan of ["studio", "growth"] as const) {
-      paid(f, plan);
-      const responses = await Promise.all(
-        Array.from({ length: 12 }, (_, i) =>
-          request(f, "/projects", "POST", { name: plan + "-" + i }, cookie),
+    const create = (count: number, name: string) =>
+      Promise.all(
+        Array.from({ length: count }, (_, i) =>
+          request(f, "/projects", "POST", { name: name + "-" + i }, cookie),
         ),
       );
-      expect(responses.every((r) => r.status === 201)).toBe(true);
-    }
-    expect(
-      (f.sql.query("SELECT COUNT(*) n FROM projects").get() as any).n,
-    ).toBe(25);
+    const total = () =>
+      (f.sql.query("SELECT COUNT(*) n FROM projects").get() as any).n;
+    expect((await create(1, "site"))[0]!.status).toBe(409);
+    paid(f, "studio");
+    const agency = await create(12, "agency");
+    expect(agency.filter((r) => r.status === 201)).toHaveLength(9);
+    expect(agency.filter((r) => r.status === 409)).toHaveLength(3);
+    expect(total()).toBe(10);
+    paid(f, "growth");
+    expect((await create(5, "custom")).every((r) => r.status === 201)).toBe(
+      true,
+    );
+    expect(total()).toBe(15);
     await expect(
       f.env.MAIN_DB.prepare(
         "UPDATE account_billing SET pending_plan='solo' WHERE account_id='account'",
@@ -181,25 +184,27 @@ describe("launch entitlements", () => {
           .get() as any
       ).n,
     ).toBe(2);
-    expect(() =>
+    const invite = (n: number) =>
       f.sql.run(
-        "INSERT INTO invitations(id,project_id,email,role,token,invited_by,expires_at) VALUES('i','p1','other@example.com','writer','tok','owner',?)",
-        [f.now + 100],
-      ),
-    ).toThrow("PEOPLE_LIMIT");
+        "INSERT INTO invitations(id,project_id,email,role,token,invited_by,expires_at) VALUES(?,'p1',?,'writer',?,'owner',?)",
+        ["i" + n, "guest" + n + "@example.com", "tok" + n, f.now + 100],
+      );
+    // Owner and writer already use two of the five Site seats.
+    for (const n of [1, 2, 3]) invite(n);
+    expect(() => invite(4)).toThrow("PEOPLE_LIMIT");
   });
   test("concurrent reservations cannot exceed shared credits; settlement refunds once", async () => {
     const f = fixture();
     paid(f);
     const a = await accountAccess(f.env, "account");
     const reservations = await Promise.allSettled([
-      reserveUsage(f.env, a, "r1", "ai", 8),
-      reserveUsage(f.env, a, "r2", "ai", 8),
+      reserveUsage(f.env, a, "r1", "ai", 60),
+      reserveUsage(f.env, a, "r2", "ai", 60),
     ]);
     expect(reservations.filter((r) => r.status === "fulfilled")).toHaveLength(
       1,
     );
-    expect((await usage(f.env, a)).ai).toBe(8);
+    expect((await usage(f.env, a)).ai).toBe(60);
     await settleUsage(f.env, "r1", 1);
     await settleUsage(f.env, "r1", 0);
     expect((await usage(f.env, a)).ai).toBe(1);
@@ -212,7 +217,7 @@ describe("launch entitlements", () => {
   });
   test("upload reservations share the 100 GB ceiling and rejected uploads reserve nothing", async () => {
     const f = fixture();
-    paid(f, "growth");
+    paid(f, "studio");
     f.sql.run(
       "INSERT INTO media(id,project_id,key,url,filename,mime_type,confirmed,reserved_size,size,uploaded_by,created_at) VALUES('existing','p1','k','https://example.com/k','image.png','image/png',1,1,99999999900,'owner',1)",
     );

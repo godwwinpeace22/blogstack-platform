@@ -1,3 +1,4 @@
+import { AuthBrand } from "../components/auth-brand";
 import { safeDestination } from "../lib/destination";
 import * as React from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
@@ -50,7 +51,8 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-4">
+      <AuthBrand />
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold">Sign in</CardTitle>

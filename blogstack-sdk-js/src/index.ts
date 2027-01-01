@@ -21,6 +21,9 @@ export type { BlogStackClientOptions } from "./client.js";
 export * from "./types.js";
 export * from "./launch-types.js";
 export {
+  LISTED_PLANS,
+  parseDocument,
+  type ContentBlock,
   PLANS,
   publicationMetadata,
   articleJsonLd,

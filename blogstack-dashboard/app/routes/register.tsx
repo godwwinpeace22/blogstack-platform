@@ -1,3 +1,4 @@
+import { AuthBrand } from "../components/auth-brand";
 import { safeDestination } from "../lib/destination";
 import * as React from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
@@ -18,7 +19,7 @@ import { authClient } from "../lib/auth-client";
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
-  plan: z.enum(["solo", "studio", "growth"]).optional(),
+  plan: z.enum(["solo", "studio"]).optional().catch(undefined),
   interval: z.enum(["month", "year"]).optional(),
 });
 
@@ -83,7 +84,8 @@ function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-4">
+      <AuthBrand />
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold">Create account</CardTitle>
@@ -91,8 +93,8 @@ function RegisterPage() {
             {safeDestination(search.redirect).startsWith("/invite/")
               ? "Create an account to join the invited workspace."
               : import.meta.env.VITE_DEPLOYMENT_MODE === "self_hosted"
-                ? "Create your self-hosted workspace. No BlogStack subscription required."
-                : "Try Studio free for 14 days. No card required."}
+                ? "Create your self-hosted workspace. No BlogStax subscription required."
+                : "Free during the founding beta. No card required."}
           </CardDescription>
         </CardHeader>
         <CardContent>

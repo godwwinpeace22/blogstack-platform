@@ -59,3 +59,23 @@ test("API text, code, links and nested blocks reopen in the actual editor withou
   expect(JSON.stringify(blocks)).toBe(source);
   editor._tiptapEditor.destroy();
 });
+
+test("quotes and dividers do not use the React wrapper that crashed articles while opening", () => {
+  const editor = BlockNoteEditor.create({
+    schema,
+    initialContent: [
+      { type: "quote", content: "Keep it simple." },
+      { type: "divider" },
+    ] as any,
+  });
+  expect(editor.document.map((block) => block.type).slice(0, 2)).toEqual([
+    "quote",
+    "divider",
+  ]);
+  const views = editor._tiptapEditor.extensionManager.extensions
+    .filter((e) => ["quote", "divider"].includes(e.name))
+    .map((e) => String(e.config.addNodeView));
+  expect(views).toHaveLength(2);
+  for (const view of views) expect(view).not.toContain("ReactNodeViewRenderer");
+  editor._tiptapEditor.destroy();
+});

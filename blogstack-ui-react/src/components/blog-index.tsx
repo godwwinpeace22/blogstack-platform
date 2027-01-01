@@ -36,7 +36,7 @@ export interface BlogIndexProps {
 
 export function BlogIndex({
   projectSlug,
-  apiUrl = "https://blogstack-app.hidden-silence-2d18.workers.dev",
+  apiUrl = "https://app.blogstax.dev",
   title = "The journal",
   description,
   layout = "editorial",

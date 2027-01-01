@@ -1,69 +1,57 @@
 ---
 title: Next.js quickstart
-description: Request-time articles, native routes, metadata, sitemap and RSS.
+description: Add a blog to an existing Next.js website with one command.
 ---
 
-## Create and connect a project
+You need Next.js 15 or newer with the App Router. TypeScript and JavaScript projects both work, with or without Tailwind CSS. For anything else, use the [JavaScript SDK](/docs/sdk).
 
-Build a personal blog, a company publication or a blog for a client. Follow these steps yourself, or use the [AI setup guide](/docs/ai-setup) to prepare a prompt for your coding assistant.
+## 1. Create a blog
 
-1. Register and verify your email in BlogStack Cloud or your [self-hosted installation](/docs/self-hosting). On BlogStack Cloud, creating your first blog starts a 14-day Studio trial without a card.
-2. Create a blog. In project settings, set Website blog URL to your real route, for example https://example.com/blog.
-3. Create an article, add an image and metadata, then publish it.
-4. Connect the public project slug using the [downloadable Next.js starter](https://blogstack-registry.hidden-silence-2d18.workers.dev/downloads/blogstack-nextjs-0.2.0.tar.gz). A [live Cloudflare installation](https://blogstack-blog.hidden-silence-2d18.workers.dev/blog) demonstrates the same routes.
+[Sign up](https://app.blogstax.dev/register), verify your email, and create a blog. In the blog's **Settings**, set the website blog URL to the address readers will visit, such as `https://example.com/blog`.
 
-Extract the starter into a new directory, run `npm install`, copy `.env.example` to `.env.local`, and configure the values below. Run `npm run dev` locally or `npm run build` for a production check. For an existing application, copy only the blog routes and supporting files and merge the styles; keep your website's current pages and configuration.
+BlogStax Cloud is free during the founding beta, without a card.
 
-Install packages in your Next.js App Router application:
+## 2. Run the install command
 
-```tsx
-npm install @blogstack/sdk@0.2.0 @blogstack/ui@0.2.0
+Copy the command from your blog's settings and run it in your website's folder. It looks like this:
+
+```sh
+npx --yes https://registry.blogstax.dev/downloads/blogstax-0.1.0.tgz add --project your-blog --site https://example.com
 ```
 
-The reference application also uses Tailwind CSS 4. Add the UI source path to Tailwind's scan sources, and import @blogstack/ui/theme or your own matching theme tokens. Its app/globals.css is a complete example.
+It adds one folder, `app/blog`, and two packages: `@blogstack/sdk` and `@blogstack/ui`. It stops without changing anything if that folder already exists. Add `--dry-run` to see the file list first.
 
-Configure the server environment. Use the URL below for BlogStack Cloud or replace `BLOGSTACK_API_URL` with the dashboard origin from your own Cloudflare installation.
+| Option | Use it when |
+|---|---|
+| `--path news` | The blog lives somewhere other than `/blog` |
+| `--app-dir "app/(site)"` | Your root layout is inside a route group |
+| `--api https://…` | You [self-host](/docs/self-hosting) BlogStax |
+| `--skip-install` | You want to add the packages yourself |
 
-```tsx
-BLOGSTACK_PROJECT_SLUG=your-project
-BLOGSTACK_API_URL=https://blogstack-app.hidden-silence-2d18.workers.dev
-SITE_URL=https://example.com
-```
+## 3. Publish a post
 
-Copy the reference lib/blog.ts, components/blog-listing.tsx and app/blog routes into your application, adjusting import paths. There is no private API key in this integration.
+Start your site, write a post in BlogStax, and publish it. It appears at `/blog` within about a minute, without a deploy.
 
-## Deploy on Cloudflare
+Then link to the blog from your menu, and add `https://example.com/blog/sitemap.xml` to your robots file.
 
-The verified production installation uses Next.js 15.5.29, `@opennextjs/cloudflare` 1.20.17 and Wrangler 4.165.0. Follow the [official OpenNext Cloudflare setup](https://opennext.js.org/cloudflare/get-started) to add the Worker entry point, assets binding, `WORKER_SELF_REFERENCE` service binding and `nodejs_compat` flag to your own account. Use the same project slug, API origin and website origin during build and at runtime. No Vercel account is required.
+## Match your design
 
-Within the BlogStack repository, `scripts/prepare-production-install.mjs` generates this configuration in a new standalone directory; its usage is documented in the starter README.
+The blog already uses your site's font and text color, on light and dark pages. Change the heading font, corners and link color at the top of `app/blog/blogstax.css`. Those styles only apply inside the blog.
+
+For a different layout, pass `layout="grid"` or `layout="list"` in `app/blog/_blogstax/listing.tsx`. To rebuild a component completely, [copy its source](/docs/components) into your project.
 
 ## Rendering and navigation
 
-The example fetches at request time with cache: no-store and passes initialPosts/initialPost to the components. Article titles, body HTML, metadata and JSON-LD are present in the initial HTML. Publishing and unpublishing take effect on the next request.
+Article text, search metadata and structured data are in the page's HTML. Pages load on request, and each BlogStax response is reused for 60 seconds. Change `REFRESH_SECONDS` in `app/blog/_blogstax/client.ts` to adjust that.
 
-Native article URLs use /blog/[slug]. The generic Blog component also supports a client-side query-string reader, but use native server routes for an indexed website.
+If BlogStax can't be reached, your website still builds and the rest of it keeps working.
 
-## Preserve your website SEO configuration
+New Next.js projects turn on Cache Components, and the installer adjusts for it. In that mode a missing article shows your not-found page and tells search engines not to index it, but the response code is 200. If you turn Cache Components on or off later, delete `app/blog` and run the command again.
 
-Add /blog/sitemap.xml beside your current sitemap in your existing robots configuration. Keep the main sitemap and current robots rules. The reference app shows separate main and blog sitemaps; do not replace an existing website's sitemap or robots file wholesale.
+## Invite the client
 
-Expose /blog/feed.xml by forwarding the public RSS endpoint. No-index articles are absent from the blog sitemap, while canonical overrides are retained in article metadata.
+Use **Members** to invite a client or teammate to one blog. They don't need a plan of their own.
 
-## Install editable source
+## Remove the blog
 
-After the registry is deployed, install an individual component with:
-
-```tsx
-npx shadcn@latest add https://blogstack-registry.hidden-silence-2d18.workers.dev/r/blog-post.json
-```
-
-The registry is shadcn compatible and the components remain MIT licensed. For local registry development, build blogstack-registry and run npm run serve there, then use http://localhost:4173/r/blog-post.json.
-
-## Add other authors when you need them
-
-Use Project → Members to invite a teammate, contributor or client. The invitation survives signup and verification. Client access does not start a separate trial in their own billing account.
-
-## Host the frontend yourself
-
-The starter runs on your own Node.js server or Cloudflare. You can also deploy the complete publishing platform in your own Cloudflare account; see the [self-hosting guide](/docs/self-hosting). Set the website’s API URL to your installed backend when self-hosting.
+Delete `app/blog`, then uninstall `@blogstack/sdk` and `@blogstack/ui`.

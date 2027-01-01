@@ -2,6 +2,19 @@
 @source "../../../blogstack-ui-react/src";
 @source "../../../blogstack-editor/src";
 
+.brand-logo-light {
+  display: block;
+}
+.brand-logo-dark {
+  display: none;
+}
+.dark .brand-logo-light {
+  display: none;
+}
+.dark .brand-logo-dark {
+  display: block;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

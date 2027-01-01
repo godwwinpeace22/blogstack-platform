@@ -1,3 +1,4 @@
+import { AuthBrand } from "../components/auth-brand";
 import { apiBase } from "../lib/api";
 import { safeDestination } from "../lib/destination";
 import * as React from "react";
@@ -57,7 +58,8 @@ function VerifyEmailPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-4">
+      <AuthBrand />
       <Card className="w-full max-w-sm text-center">
         <CardHeader className="space-y-3">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">

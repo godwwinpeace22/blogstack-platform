@@ -73,7 +73,7 @@ app.get("/:projectSlug", async (c) => {
     analyticsEnabled: settings.analyticsEnabled !== false,
     branding: {
       showAttribution: !custom || !settings.hideAttribution,
-      workspaceName: custom ? settings.workspaceName || p.name : "BlogStack",
+      workspaceName: custom ? settings.workspaceName || p.name : "BlogStax",
       logoUrl: custom ? (settings.logoUrl ?? null) : null,
     },
   });

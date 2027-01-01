@@ -7,7 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source = resolve(root, "../blogstack-ui-react/src");
 const pkg = JSON.parse(await readFile(resolve(source, "../package.json"), "utf8"));
 const out = resolve(root, process.env.REGISTRY_OUTPUT ?? "public/r");
-const base = (process.env.REGISTRY_BASE_URL ?? "https://blogstack-registry.hidden-silence-2d18.workers.dev/r").replace(/\/$/, "");
+const base = (process.env.REGISTRY_BASE_URL ?? "https://registry.blogstax.dev/r").replace(/\/$/, "");
 const homepage = new URL(base).origin;
 const names = (await readdir(resolve(source, "components"))).filter(file => file.endsWith(".tsx")).sort();
 /** @type {Record<string, any>[]} */

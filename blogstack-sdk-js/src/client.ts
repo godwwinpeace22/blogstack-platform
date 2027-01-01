@@ -4,7 +4,7 @@ import type { BlogStackError } from "./types.js";
 export interface BlogStackClientOptions {
   accountId?: string;
   sessionKey?: string;
-  /** Base URL of the BlogStack API. Defaults to https://blogstack-app.hidden-silence-2d18.workers.dev */
+  /** Base URL of the BlogStack API. Defaults to https://app.blogstax.dev */
   baseUrl?: string;
   /** API key (bsk_live_…) for server-side usage. */
   apiKey?: string;
@@ -20,7 +20,7 @@ export class HttpClient {
   private readonly _fetch: typeof fetch;
 
   constructor(options: BlogStackClientOptions = {}) {
-    this.baseUrl = (options.baseUrl ?? "https://blogstack-app.hidden-silence-2d18.workers.dev").replace(
+    this.baseUrl = (options.baseUrl ?? "https://app.blogstax.dev").replace(
       /\/$/,
       "",
     );

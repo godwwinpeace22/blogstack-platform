@@ -15,11 +15,12 @@
     "blogstack-core",
     "blogstack-link-worker",
     "examples/nextjs",
-    "blogstack-ops-worker"
+    "blogstack-ops-worker",
+    "blogstack-installer"
   ],
   "scripts": {
     "build:packages": "npm run build -w @blogstack/core && npm run build -w @blogstack/sdk && npm run build -w @blogstack/ui && npm run build -w @blogstack/editor",
-    "build": "npm run build:packages && npm run build -w @blogstack/dashboard && npm run build -w @blogstack/registry && npm run build -w @blogstack/web && npm run build -w @blogstack/docs && npm run build -w @blogstack/example-nextjs",
+    "build": "npm run build:packages && npm run build -w @blogstack/dashboard && npm run build -w @blogstack/registry && npm run build -w blogstax && npm run build -w @blogstack/web && npm run build -w @blogstack/docs && npm run build -w @blogstack/example-nextjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "node scripts/test.mjs",
     "check:launch": "node scripts/check-launch.mjs",

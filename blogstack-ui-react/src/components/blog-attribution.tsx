@@ -3,11 +3,11 @@ export function BlogAttribution({ show = true }: { show?: boolean }) {
   return show ? (
     <p className="mt-12 text-center text-xs text-muted-foreground">
       <a
-        href="https://blogstack-site.hidden-silence-2d18.workers.dev"
+        href="https://blogstax.dev"
         rel="nofollow noopener noreferrer"
         target="_blank"
       >
-        Powered by BlogStack
+        Powered by BlogStax
       </a>
     </p>
   ) : null;

@@ -1,8 +1,9 @@
 {
-  "title": "BlogStack",
+  "title": "BlogStax",
   "pages": [
     "index",
     "quickstart",
+    "wordpress",
     "ai-setup",
     "self-hosting",
     "components",

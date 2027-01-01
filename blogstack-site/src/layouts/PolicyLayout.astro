@@ -2,14 +2,14 @@
 import Layout from "./Layout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
-interface Props{title:string;description:string}
-const {title,description}=Astro.props;
+import { SUPPORT_EMAIL as contact } from "../lib/site";
+interface Props{title:string;description:string;updated?:string}
+const {title,description,updated="November 19, 2026"}=Astro.props;
 const operator=import.meta.env.PUBLIC_OPERATOR_NAME;
-const contact=import.meta.env.PUBLIC_SUPPORT_EMAIL;
 ---
-<Layout title={title+" — BlogStack"} description={description}>
+<Layout title={title+" — BlogStax"} description={description}>
  <Navbar/>
- <main id="main-content" class="policy"><h1>{title}</h1><p class="intro">{description}</p><p class="updated">Updated November 19, 2026{operator?" · "+operator:""}</p><slot/>{contact && <p>Contact: <a href={"mailto:"+contact}>{contact}</a></p>}</main>
+ <main id="main-content" class="policy"><h1>{title}</h1><p class="intro">{description}</p><p class="updated">Updated {updated}{operator?" · "+operator:""}</p><slot/>{contact && <p>Contact: <a href={"mailto:"+contact}>{contact}</a></p>}</main>
  <Footer/>
 </Layout>
 <style>

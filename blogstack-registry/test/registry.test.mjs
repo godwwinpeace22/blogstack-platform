@@ -18,7 +18,7 @@ test("every component ships source, resolvable dependencies, and editable aliase
       assert.ok(!file.content.includes('../lib/cn.js'));
       assert.ok(!file.content.includes('@blogstack/ui'));
       assert.ok(!file.content.includes('@blogstack/sdk'));
-      for (const match of file.content.matchAll(/from "@\/components\/ui\/([^"]+)"/g)) assert.ok(item.registryDependencies.includes(`https://blogstack-registry.hidden-silence-2d18.workers.dev/r/${match[1]}.json`));
+      for (const match of file.content.matchAll(/from "@\/components\/ui\/([^"]+)"/g)) assert.ok(item.registryDependencies.includes(`https://registry.blogstax.dev/r/${match[1]}.json`));
     }
   }
   assert.equal(registry.items.find(item => item.name === "all-primitives").registryDependencies.length, components.length);

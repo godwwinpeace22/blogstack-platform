@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 import { accountAccess } from "./entitlements.js";
 import { rateLimitKey } from "./rate-limit.js";
 import { projectBlogUrl } from "./links.js";
+import { appOrigins } from "./app-origins.js";
 import type { Bindings, HonoEnv, DbPost, DbProject } from "../types.js";
 const eventSchema = z.object({
   postId: z.string().max(100),
@@ -44,7 +45,7 @@ export async function collectEvent(c: Context<HonoEnv>, project: DbProject) {
   const origin = c.req.header("origin");
   if (
     origin !== new URL(blogUrl).origin ||
-    origin === new URL(c.env.FRONTEND_URL).origin
+    appOrigins(c.env).includes(origin)
   )
     return c.body(null, 204);
   if (

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { PLANS } from "@blogstack/core";
+import { LISTED_PLANS, PLANS } from "@blogstack/core";
 const staticOnly = process.argv.includes("--static"),
   pilot = process.argv.includes("--pilot"),
   failures = [];
@@ -19,15 +19,14 @@ for (const path of [
 ])
   requireCheck(existsSync(path), path);
 requireCheck(
-  PLANS.solo.monthly === 3 &&
-    PLANS.studio.monthly === 9 &&
-    PLANS.growth.monthly === 19 &&
-    PLANS.growth.storageBytes === 100e9,
-  "canonical prices and Growth 100 GB",
+  PLANS.solo.monthly === 29 &&
+    PLANS.studio.monthly === 99 &&
+    PLANS.studio.maxProjects === 10,
+  "canonical Site $29 and Agency $99 with ten blogs",
 );
 requireCheck(
-  PLANS.studio.maxProjects === null && PLANS.growth.maxProjects === null,
-  "Studio/Growth unlimited blogs",
+  LISTED_PLANS.join() === "solo,studio" && !PLANS.growth.listed,
+  "only Site and Agency are sold",
 );
 if (!staticOnly) {
   const config =
@@ -51,15 +50,15 @@ if (!staticOnly) {
     );
   }
   const products = [];
-  for (const plan of Object.keys(PLANS))
+  for (const plan of LISTED_PLANS)
     for (const interval of ["MONTH", "YEAR"]) {
       const key = "POLAR_PRODUCT_" + plan.toUpperCase() + "_" + interval;
       requireCheck(Boolean(process.env[key]), key);
       products.push(process.env[key]);
     }
   requireCheck(
-    products.every(Boolean) && new Set(products).size === 6,
-    "six distinct Polar products",
+    products.every(Boolean) && new Set(products).size === products.length,
+    "distinct Polar products for every listed price",
   );
   for (const key of [
     "MERCHANT_VERIFIED",

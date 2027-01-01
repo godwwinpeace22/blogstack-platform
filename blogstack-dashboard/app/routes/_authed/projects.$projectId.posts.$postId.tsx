@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useSession } from "../../lib/auth-client";
 import { api } from "../../lib/api";
 import { AgentPanel } from "../../components/agent-panel";
+import { ScheduleControl } from "../../components/schedule-control";
 import {
   ErrorMessage,
   Panel,
@@ -38,7 +39,10 @@ function PostEditor() {
   if (!post.data || !project.data) return <p role="status">Loading article…</p>;
   const canEdit =
     project.data.canWrite &&
-    (project.data.role !== "writer" || post.data.authorId === session?.user.id);
+    (project.data.role !== "writer" ||
+      // An approved scheduled article is locked for writers.
+      (post.data.authorId === session?.user.id &&
+        post.data.status !== "scheduled"));
   return (
     <EditorSession
       key={postId + ":" + reload}
@@ -82,7 +86,8 @@ function EditorSession({
   const qc = useQueryClient(),
     [data, setData] = React.useState<Editable>(() => editable(post)),
     [revision, setRevision] = React.useState(post.revision),
-    [status, setStatus] = React.useState(post.status);
+    [status, setStatus] = React.useState(post.status),
+    [scheduledAt, setScheduledAt] = React.useState(post.scheduledAt);
   const [saving, setSaving] = React.useState(false),
     [busy, setBusy] = React.useState(false),
     [uploading, setUploading] = React.useState(0),
@@ -172,7 +177,10 @@ function EditorSession({
     setData((previous) => ({ ...previous, ...change }));
     setPreview(null);
   }
-  async function action(type: "publish" | "unpublish" | "preview") {
+  async function action(
+    type: "publish" | "unpublish" | "preview" | "schedule",
+    at = 0,
+  ) {
     setBusy(true);
     setError(null);
     try {
@@ -185,14 +193,26 @@ function EditorSession({
       const updated =
         type === "publish"
           ? await api.posts.publish(post.projectId, post.id, version.current)
-          : await api.posts.unpublish(post.projectId, post.id);
+          : type === "schedule"
+            ? await api.posts.schedule(post.projectId, post.id, {
+                scheduledAt: at,
+                revision: version.current,
+              })
+            : await api.posts.unpublish(post.projectId, post.id);
       qc.setQueryData(
         api.queryKey(["posts", post.projectId, post.id]),
         updated,
       );
       setStatus(updated.status);
+      setScheduledAt(updated.scheduledAt);
       toast.success(
-        type === "publish" ? "Article published" : "Article unpublished",
+        type === "publish"
+          ? "Article published"
+          : type === "schedule"
+            ? "Article scheduled"
+            : status === "scheduled"
+              ? "Schedule cancelled"
+              : "Article unpublished",
       );
       void qc.invalidateQueries({
         queryKey: api.queryKey(["posts", post.projectId]),
@@ -278,7 +298,14 @@ function EditorSession({
             >
               Unpublish
             </Button>
-          ) : null}
+          ) : (
+            <ScheduleControl
+              scheduledAt={status === "scheduled" ? scheduledAt : null}
+              disabled={!canPublish || busy || !!uploading || !blogUrl}
+              onSchedule={(at) => void action("schedule", at)}
+              onCancel={() => void action("unpublish")}
+            />
+          )}
           <Button
             disabled={!canPublish || busy || !!uploading || !blogUrl}
             onClick={() => void action("publish")}
@@ -287,7 +314,9 @@ function EditorSession({
               ? "Working…"
               : status === "published"
                 ? "Publish changes"
-                : "Publish"}
+                : status === "scheduled"
+                  ? "Publish now"
+                  : "Publish"}
           </Button>
         </div>
       </header>
@@ -310,12 +339,17 @@ function EditorSession({
       ) : null}
       {!canEdit ? (
         <p className="text-sm text-muted-foreground">
-          This article is read-only for your current access.
+          {status === "scheduled"
+            ? "This article is scheduled. Ask an editor to cancel the schedule before you change it."
+            : "This article is read-only for your current access."}
         </p>
       ) : null}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
-          <fieldset className="space-y-4" disabled={!canEdit || busy}>
+          <fieldset
+            className="min-w-0 space-y-4"
+            disabled={!canEdit || busy}
+          >
             <div>
               <Label htmlFor="article-title">Title</Label>
               <Input
@@ -331,7 +365,7 @@ function EditorSession({
                 id="article-slug"
                 className="mt-1"
                 value={data.slug ?? ""}
-                pattern="[a-z0-9-]+"
+                pattern="[a-z0-9\-]+"
                 disabled={post.everPublished}
                 onChange={(e) => patch({ slug: e.target.value })}
               />
@@ -341,7 +375,7 @@ function EditorSession({
                 </p>
               ) : null}
             </div>
-            <div className="rounded-xl border bg-background p-3">
+            <div className="rounded-xl border bg-background p-3 [&_[data-content-type=image]_*]:max-w-full">
               <React.Suspense
                 fallback={
                   <p role="status" className="p-6">

@@ -8,7 +8,12 @@ import {
   getEffectiveProjectRole,
   assertProjectRole,
 } from "../lib/permissions.js";
-import { getDraft, draftData, saveDraft } from "../lib/drafts.js";
+import {
+  assertEditableSchedule,
+  getDraft,
+  draftData,
+  saveDraft,
+} from "../lib/drafts.js";
 import { projectBlogUrl, linkReport, startLinkScan } from "../lib/links.js";
 import { analyticsReport } from "../lib/analytics.js";
 import { runInput, estimateAgent, createAgentRun } from "../lib/agents.js";
@@ -226,6 +231,7 @@ app.post(
         .run();
       return c.json({ state: "rejected" });
     }
+    assertEditableSchedule(role, post.status);
     const changes = JSON.parse(proposal.changes),
       selected = input.fields
         ? Object.fromEntries(

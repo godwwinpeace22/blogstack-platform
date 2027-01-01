@@ -39,7 +39,7 @@ export interface BlogPostProps {
 export function BlogPost({
   projectSlug,
   slug,
-  apiUrl = "https://blogstack-app.hidden-silence-2d18.workers.dev",
+  apiUrl = "https://app.blogstax.dev",
   backHref = "./",
   onBack,
   className,

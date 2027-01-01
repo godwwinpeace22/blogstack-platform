@@ -3,15 +3,15 @@ import { buildSetupPrompt } from "../lib/setup";
 import { APP_URL, DOCS_URL } from "../lib/site";
 ---
 <section class="m-section" id="ai-setup" aria-labelledby="setup-title"><div class="m-split">
- <div><div class="m-eyebrow">AI setup help</div><h2 class="m-title" id="setup-title">Give your coding assistant<br/><em>a head start.</em></h2><p class="m-copy">Enter your blog details and copy a prompt with the packages, starter routes, and verification steps for your site.</p><p class="m-copy">Paste it into Codex, Claude Code, Cursor, or the assistant you already use. Review the proposed files before you merge them.</p><a class="m-link setup-guide" href={DOCS_URL+"/docs/ai-setup"}>Read the AI setup guide</a></div>
+ <div><div class="m-eyebrow">AI setup help</div><h2 class="m-title" id="setup-title">Give your coding assistant<br/><em>a head start.</em></h2><p class="m-copy">Enter your blog details and copy a prompt with the install command and verification steps for your site.</p><p class="m-copy">Paste it into Codex, Claude Code, Cursor, or the assistant you already use. Review the proposed files before you merge them.</p><a class="m-link setup-guide" href={DOCS_URL+"/docs/ai-setup"}>Read the AI setup guide</a></div>
  <div class="m-shell"><div class="m-panel prompt-builder" data-prompt-builder><div class="prompt-heading"><span>Your setup prompt</span></div>
  <form>
   <label for="setup-slug">Blog slug<input id="setup-slug" name="slug" value="my-blog" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="100" required autocomplete="off"/></label>
   <label for="setup-url">Your website<input id="setup-url" name="website" type="url" value="https://yourwebsite.com" required autocomplete="url"/></label>
-  <label for="setup-api">BlogStack API URL<input id="setup-api" name="api" type="url" value={APP_URL} aria-describedby="setup-api-help" required autocomplete="off"/><span id="setup-api-help">If you self-host, enter the URL printed by the installer.</span></label>
+  <label for="setup-api">BlogStax API URL<input id="setup-api" name="api" type="url" value={APP_URL} aria-describedby="setup-api-help" required autocomplete="off"/><span id="setup-api-help">If you self-host, enter the URL printed by the installer.</span></label>
   <button class="m-button" type="submit">Copy setup prompt</button><p class="copy-status m-small" role="status" aria-live="polite"></p>
  </form>
- <details><summary>Read the prompt</summary><textarea aria-label="Generated setup prompt" readonly rows="9" spellcheck="false">{buildSetupPrompt()}</textarea></details><div class="prompt-note m-small">Works with your existing coding assistant. No BlogStack AI credits needed.</div>
+ <details><summary>Read the prompt</summary><textarea aria-label="Generated setup prompt" readonly rows="9" spellcheck="false">{buildSetupPrompt()}</textarea></details><div class="prompt-note m-small">Works with your existing coding assistant. No BlogStax AI credits needed.</div>
  </div></div>
 </div></section>
 <script>

@@ -6,14 +6,14 @@ test("setup prompt contains public configuration, safe installation and verifica
     "company-notes",
     "https://example.com/blog?token=private#fragment",
   );
-  expect(prompt).toContain("BLOGSTACK_PROJECT_SLUG=company-notes");
-  expect(prompt).toContain("SITE_URL=https://example.com");
-  expect(prompt).toContain("BLOGSTACK_API_URL=" + new URL(APP_URL).origin);
+  expect(prompt).toContain("--project company-notes ");
+  expect(prompt).toContain("--site https://example.com ");
+  expect(prompt).toContain("--api " + new URL(APP_URL).origin);
   expect(prompt).not.toContain("token=private");
   expect(prompt).not.toContain("#fragment");
   expect(prompt).toContain("Never request");
   expect(prompt).toContain("Do not create external accounts");
-  expect(prompt).toContain("Next.js App Router");
+  expect(prompt).toContain("App Router");
 });
 
 test("the setup prompt uses a supplied publishing origin for cloud and local installations", () => {
@@ -27,10 +27,8 @@ test("the setup prompt uses a supplied publishing origin for cloud and local ins
       "https://example.com",
       origin + "/",
     );
-    expect(prompt).toContain("BLOGSTACK_API_URL=" + origin + " and SITE_URL=");
-    expect(prompt).not.toContain(
-      "BLOGSTACK_API_URL=" + new URL(APP_URL).origin,
-    );
+    expect(prompt).toContain("--api " + origin);
+    expect(prompt).not.toContain("--api " + new URL(APP_URL).origin);
   }
   for (const value of [
     "http://publish.example.com",

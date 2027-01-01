@@ -162,6 +162,20 @@ export async function saveDraft(
     });
   return (await getDraft(env, post.id, post.project_id))!;
 }
+/**
+ * A scheduled post publishes its latest draft. Writers cannot publish, so they
+ * must not be able to change what an editor has already approved.
+ */
+export function assertEditableSchedule(
+  role: string | null,
+  status: DbPost["status"],
+) {
+  if (role === "writer" && status === "scheduled")
+    throw new HTTPException(409, {
+      message:
+        "This article is scheduled. Ask an editor to cancel the schedule before you change it.",
+    });
+}
 export function serializeDraft(post: DbPost, draft: DraftRow) {
   return {
     id: post.id,
