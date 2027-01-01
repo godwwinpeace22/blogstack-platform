@@ -266,6 +266,8 @@ else {
     ["https://blogstax.dev/", "Copy the install command"],
     ["https://blogstax.dev/pricing/", "Then priced per agency"],
     ["https://blogstax.dev/blog/introducing-blogstax/", "WordPress import"],
+    ["https://blogstax.dev/compare/hyvor-blogs/", "Side by side"],
+    ["https://blogstax.dev/blog/add-a-blog-to-astro/", "Add the article page"],
     ["https://docs.blogstax.dev/docs/wordpress", "Import from WordPress"],
     ["https://registry.blogstax.dev/downloads/" + installer, ""],
     ["https://app.blogstax.dev/health", '"ok":true'],

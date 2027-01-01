@@ -1,0 +1,89 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import { ACCESS_LABEL, ACCESS_URL, SUPPORT_EMAIL } from "../../lib/site";
+import { CHECKED, COMPARISONS } from "../../lib/comparisons";
+import type { Comparison } from "../../lib/comparisons";
+
+export const getStaticPaths = () =>
+  COMPARISONS.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+const { item } = Astro.props as { item: Comparison };
+const others = COMPARISONS.filter((other) => other.slug !== item.slug);
+---
+<Layout title={item.title} description={item.description}>
+  <Navbar />
+  <main id="main-content" class="m-section">
+    <h1 class="m-title">BlogStax or <em>{item.name}?</em></h1>
+    <p class="m-copy">{item.intro}</p>
+
+    <div class="choices">
+      <section>
+        <h2>Choose {item.name} if</h2>
+        <ul>{item.them.map((reason) => <li>{reason}</li>)}</ul>
+      </section>
+      <section>
+        <h2>Choose BlogStax if</h2>
+        <ul>{item.us.map((reason) => <li>{reason}</li>)}</ul>
+      </section>
+    </div>
+
+    <h2>Side by side</h2>
+    <table>
+      <thead><tr><td></td><th scope="col">BlogStax</th><th scope="col">{item.name}</th></tr></thead>
+      <tbody>
+        {item.rows.map(([topic, ours, theirs]) => (
+          <tr>
+            <th scope="row">{topic}</th>
+            <td data-name="BlogStax">{ours}</td>
+            <td data-name={item.name}>{theirs}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2>About the price</h2>
+    <p class="m-copy">{item.price}</p>
+    <div class="m-actions">
+      <a class="m-button" href={ACCESS_URL}>{ACCESS_LABEL}</a>
+      <a class="m-link" href="/pricing">See BlogStax pricing</a>
+    </div>
+
+    <div class="sources m-small">
+      <p>
+        We make BlogStax, so check the facts yourself. {item.name}’s details were checked on {CHECKED}:{" "}
+        {item.sources.map(([label, url], index) => <>{index > 0 && ", "}<a href={url} rel="noopener">{label}</a></>)}.
+        Found something wrong? <a href={"mailto:" + SUPPORT_EMAIL}>Tell us</a> and we’ll fix it.
+      </p>
+      <p>Other comparisons: {others.map((other, index) => <>{index > 0 && ", "}<a href={"/compare/" + other.slug}>{other.name}</a></>)}.</p>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+<style>
+  main h2 { font-size: 1.6rem; font-weight: 500; letter-spacing: -.03em; margin-top: 76px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .choices h2 { font-size: 1.3rem; }
+  ul { margin-top: 18px; padding-left: 20px; }
+  li { color: var(--text-muted); line-height: 1.7; margin-bottom: 10px; padding-left: 4px; }
+  li::marker { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin-top: 24px; table-layout: fixed; }
+  th, tbody td { text-align: left; vertical-align: top; padding: 18px 28px 18px 0; border-bottom: 1px solid var(--border); line-height: 1.6; }
+  th { font-weight: 500; }
+  tbody td { color: var(--text-muted); font-size: .95rem; }
+  thead td { border-bottom: 1px solid var(--border); }
+  .m-copy { margin-top: 20px; }
+  .sources { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: grid; gap: 10px; max-width: 80ch; }
+  .sources p { font-size: .85rem; line-height: 1.7; }
+  .sources a { text-decoration: underline; text-underline-offset: 3px; }
+  .sources a:hover { color: var(--text); }
+  @media (max-width: 760px) {
+    .choices { grid-template-columns: 1fr; gap: 0; }
+    main h2 { margin-top: 52px; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, tbody th, tbody td { display: block; }
+    tr { padding: 18px 0; border-bottom: 1px solid var(--border); }
+    tbody th, tbody td { border: 0; padding: 4px 0; }
+    tbody td::before { content: attr(data-name) ": "; color: var(--text); }
+  }
+</style>

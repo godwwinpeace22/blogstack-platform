@@ -23,6 +23,8 @@ Owners are emailed at the next hourly run and again in the final week. Do this o
 - The installer pins `@blogstack/sdk` and `@blogstack/ui` 0.2.0. Its stylesheet is compiled from the UI source, so rebuild it after changing component classes.
 - Scheduled posts are picked up by the minute cron. A post more than a day late goes back to draft and its author is emailed.
 - WordPress files are read in the browser. Images are fetched by the isolated scanner Worker, which has the public-address checks, so deploy it before the app.
+- Comparison pages live in `blogstack-site/src/lib/comparisons.ts`. Open every source and recheck the facts before changing `CHECKED`, and at least every three months.
+- The framework guides are in `blogstack-site/src/content/blog`. Their code was run on new sites before publishing, so run it again after editing it.
 - Known: `@blogstack/sdk` 0.2.0 lists an unused `zod` 3 dependency that `npm audit` reports. Remove it in the next published version.
 
 ## Earlier paid-launch notes

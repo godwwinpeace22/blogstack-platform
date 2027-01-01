@@ -14,6 +14,8 @@ export const GET: APIRoute = () =>
       "- Public SDK: " + DOCS_URL + "/docs/sdk",
       "- Editable components: " + DOCS_URL + "/docs/components",
       "- Next.js source starter: " + STARTER_URL,
+      "- Guides for Next.js, Astro, SvelteKit, Nuxt, React Router and PHP: https://blogstax.dev/blog",
+      "- Comparisons with other blog tools: https://blogstax.dev/compare",
       "",
       "## Publishing",
       "- SEO: " + DOCS_URL + "/docs/seo",

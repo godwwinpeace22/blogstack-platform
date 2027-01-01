@@ -1,0 +1,34 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import { CHECKED, COMPARISONS } from "../../lib/comparisons";
+---
+<Layout title="Compare BlogStax with other blog tools" description="Honest comparisons with Hyvor Blogs, DropInBlog, Ghost, WordPress, Wisp, and Sanity, including when to choose the other one.">
+  <Navbar />
+  <main id="main-content" class="m-section">
+    <h1 class="m-title">Is BlogStax <em>the right fit?</em></h1>
+    <p class="m-copy">Sometimes it isn’t. Each page says when to choose the other product, and links to where we found its prices and features.</p>
+    <ul>
+      {COMPARISONS.map((item) => (
+        <li>
+          <a href={"/compare/" + item.slug}>
+            <h2>{item.name}</h2>
+            <p>{item.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="m-small">Last checked {CHECKED}.</p>
+  </main>
+  <Footer />
+</Layout>
+<style>
+  ul { list-style: none; margin: 64px 0 32px; border-top: 1px solid var(--border); }
+  li { border-bottom: 1px solid var(--border); }
+  li a { display: grid; grid-template-columns: 240px 1fr; gap: 32px; padding: 26px 0; align-items: baseline; }
+  h2 { font-size: 1.3rem; font-weight: 500; letter-spacing: -.025em; }
+  li p { color: var(--text-muted); max-width: 62ch; }
+  li a:hover h2 { color: var(--accent); }
+  @media (max-width: 700px) { li a { grid-template-columns: 1fr; gap: 6px; } ul { margin-top: 40px; } }
+</style>
