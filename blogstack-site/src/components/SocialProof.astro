@@ -1,0 +1,37 @@
+---
+import { CUSTOMERS } from "../lib/customers";
+---
+{CUSTOMERS.length > 0 ? (
+  <section class="proof" aria-labelledby="proof-title">
+    <h2 id="proof-title">Blogs running on BlogStax</h2>
+    <ul>
+      {CUSTOMERS.map(({ name, blog, logo, width, height }) => (
+        <li><a href={blog}><img src={logo} alt={name + " blog"} width={width} height={height} loading="lazy" /></a></li>
+      ))}
+    </ul>
+  </section>
+) : (
+  <section class="proof maker" aria-labelledby="proof-title">
+    <a href="https://www.boldlaunchstudio.com/"><img src="/brand/boldlaunch-studio.png" alt="Boldlaunch Studio" width="1690" height="418" loading="lazy" /></a>
+    <div>
+      <h2 id="proof-title">Made by a studio that builds websites for clients</h2>
+      <p>BlogStax comes from Boldlaunch. Email us and you’ll reach the people who build it.</p>
+    </div>
+  </section>
+)}
+<style>
+  .proof { max-width: 1180px; margin: auto; padding: 48px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px 56px; }
+  h2 { font-size: 1.25rem; line-height: 1.35; font-weight: 600; letter-spacing: -.02em; }
+  ul { list-style: none; flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: 28px 48px; }
+  li img { display: block; width: auto; max-width: 170px; height: 38px; object-fit: contain; }
+  li a { display: block; opacity: .8; }
+  li a:hover { opacity: 1; }
+  .maker { justify-content: center; }
+  .maker img { display: block; width: 190px; height: auto; }
+  p { margin-top: 5px; color: var(--text-muted); font-size: .96rem; }
+  @media (max-width: 700px) {
+    .proof { padding: 36px 20px; }
+    .maker { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .maker img { width: 160px; }
+  }
+</style>

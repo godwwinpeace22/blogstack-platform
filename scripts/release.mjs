@@ -16,6 +16,7 @@ import {
   statSync,
 } from "node:fs";
 import { resolve } from "node:path";
+import { DEMO_POSTS_ADDED, demoPostStatements } from "./demo-posts.mjs";
 
 const dry = process.argv.includes("--dry-run");
 const skipDemo = process.argv.includes("--skip-demo");
@@ -276,6 +277,15 @@ else {
   for (const sql of statements)
     if (dry) console.log("    would run: " + sql.slice(0, 90) + "…");
     else query(sql);
+  const articles = demoPostStatements();
+  if (dry) console.log("    would add the demo articles once");
+  else {
+    const [demoBlog] = query(DEMO_POSTS_ADDED);
+    if (demoBlog && !demoBlog.added) {
+      for (const sql of articles) query(sql);
+      console.log("    Added the demo articles");
+    }
+  }
   // Same isolated Cloudflare login as every other step.
   const settings = JSON.parse(readFileSync(".launch/settings.json", "utf8"));
   run(
@@ -319,11 +329,7 @@ else {
   const broken = [];
   for (const [url, expected] of checks) {
     let ok = false;
-    for (
-      let attempt = 0;
-      attempt < 6 && !ok;
-      attempt++
-    ) {
+    for (let attempt = 0; attempt < 6 && !ok; attempt++) {
       if (attempt) await new Promise((done) => setTimeout(done, 5000));
       ok = await fetch(url, { headers: { accept: "text/html,*/*" } })
         .then(async (r) => r.ok && (await r.text()).includes(expected))

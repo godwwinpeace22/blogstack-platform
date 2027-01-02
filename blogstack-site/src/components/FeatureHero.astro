@@ -1,0 +1,178 @@
+---
+import { ACCESS_LABEL, ACCESS_URL, DEMO_URL } from "../lib/site";
+const title = "We’re now open on Sundays";
+const body =
+  "From this weekend, you can find us here on Sundays from 8 until\u00a01. Weekday hours stay the same.";
+const sites = [
+  { id: "bakery", name: "Marlow Bakery", menu: ["Bread", "Cakes", "Journal"], path: "marlowbakery.example/journal" },
+  { id: "law", name: "Hale & Rowe", menu: ["Services", "People", "Notes"], path: "halerowe.example/notes" },
+  { id: "surf", name: "Northshore Surf", menu: ["Lessons", "Hire", "News"], path: "northshore.example/news" },
+];
+---
+<header class="hero">
+  <div class="intro">
+    <h1><span>Your client writes it.</span> <span>Your website styles it.</span></h1>
+    <div>
+      <p>Edit the post below, then switch websites. The words stay the same, and each site keeps its own design.</p>
+      <div class="m-actions">
+        <a href={ACCESS_URL} class="m-button">{ACCESS_LABEL}</a>
+        <a href={DEMO_URL} class="m-link">Read the live demo blog</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" data-stage data-site="bakery">
+    <div class="editor">
+      <div class="bar"><span class="state">draft</span><span class="publish" aria-hidden="true">Publish</span></div>
+      <label for="try-title">Title</label>
+      <input id="try-title" type="text" value={title} maxlength="70" autocomplete="off" />
+      <label for="try-body">Post</label>
+      <textarea id="try-body" rows="4" maxlength="240">{body}</textarea>
+      <img src="/images/feature-sunrise.webp" alt="Sunrise over a row of shops" width="900" height="420" />
+    </div>
+
+    <div class="result">
+      <fieldset>
+        <legend>Show it on</legend>
+        {sites.map((site, index) => (
+          <label><input type="radio" name="try-site" value={site.id} checked={index === 0} /><span>{site.name}</span></label>
+        ))}
+      </fieldset>
+      {sites.map((site) => (
+        <article class={"site " + site.id} data-for={site.id} hidden={site.id !== "bakery"}>
+          <p class="address">{site.path}</p>
+          <div class="page">
+            <div class="top"><strong>{site.name}</strong><span>{site.menu.map((item) => <i>{item}</i>)}</span></div>
+            <div class="post">
+              <div class="words">
+                <p class="post-title" data-title>{title}</p>
+                <p class="post-body" data-body>{body}</p>
+              </div>
+              <img src="/images/feature-sunrise.webp" alt="" width="900" height="420" />
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+  <p class="note">These three websites are made-up examples. On a real site, a published post appears within about a minute.</p>
+</header>
+
+<script>
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  if (stage) {
+    const mirror = (field: string, target: string) => {
+      const input = stage.querySelector<HTMLInputElement | HTMLTextAreaElement>(field)!;
+      const copy = () =>
+        stage.querySelectorAll(target).forEach((el) => (el.textContent = input.value || "\u00a0"));
+      input.addEventListener("input", copy);
+      copy();
+    };
+    mirror("#try-title", "[data-title]");
+    mirror("#try-body", "[data-body]");
+    const show = (id: string) => {
+      stage.dataset.site = id;
+      stage.querySelectorAll<HTMLElement>("[data-for]").forEach((el) => (el.hidden = el.dataset.for !== id));
+    };
+    stage.querySelectorAll<HTMLInputElement>('[name="try-site"]').forEach((radio) => {
+      radio.addEventListener("change", () => show(radio.value));
+      if (radio.checked) show(radio.value);
+    });
+  }
+</script>
+
+<style is:global>
+  @font-face { font-family: "Young Serif"; font-display: swap; src: url("/fonts/young-serif-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+</style>
+<style>
+  .hero { max-width: 1240px; margin: auto; padding: 76px 32px 64px; }
+  .intro { display: grid; grid-template-columns: 1.75fr 1fr; gap: 48px; align-items: end; }
+  h1 span { display: block; }
+  h1 { font-size: clamp(2.2rem, 5.2vw, 4.4rem); line-height: 1.03; letter-spacing: -.045em; font-weight: 600; }
+  .intro p { color: var(--text-muted); font-size: 1.06rem; line-height: 1.7; max-width: 44ch; }
+  .intro .m-actions { margin-top: 24px; }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: 52px; border-radius: 14px; overflow: hidden; background: #fff; }
+  /* The editor keeps the look of the real dashboard. */
+  .editor { padding: 24px; background: #fff; color: #0f172a; font-size: .9rem; display: flex; flex-direction: column; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .state { padding: 3px 11px; border-radius: 99px; background: #eef2f7; font-weight: 600; font-size: .78rem; }
+  .publish { padding: 8px 16px; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; font-size: .85rem; }
+  .editor label { font-weight: 600; margin-bottom: 7px; }
+  .editor input, .editor textarea { width: 100%; padding: 11px 13px; margin-bottom: 18px; border: 1px solid #94a3b8; border-radius: 7px; background: #fff; color: inherit; font: 400 1rem/1.55 var(--sans); resize: none; }
+  .editor input { font-weight: 600; }
+  .editor textarea { flex: 1; }
+  .editor input:focus-visible, .editor textarea:focus-visible { outline: 3px solid #2563eb; outline-offset: 1px; }
+  .editor img { display: block; width: 100%; height: auto; border-radius: 7px; }
+
+  .result { display: flex; flex-direction: column; background: #e4e7ec; color: #0f172a; min-width: 0; }
+  fieldset { border: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 14px 18px; }
+  legend { float: left; font-size: .85rem; color: #475569; margin-right: 8px; padding: 0; }
+  fieldset label { position: relative; cursor: pointer; }
+  fieldset input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  fieldset span { display: block; padding: 8px 13px; border-radius: 7px; font-size: .88rem; font-weight: 600; color: #334155; }
+  fieldset label:hover span { background: #d3d8e0; }
+  fieldset input:checked + span { background: #0f172a; color: #fff; }
+  fieldset input:focus-visible + span { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+  .site { flex: 1; display: flex; flex-direction: column; }
+  .site[hidden] { display: none; }
+  .address { padding: 9px 20px; background: #fff; border-block: 1px solid #cbd2dc; font-size: .82rem; color: #475569; }
+  .page { flex: 1; min-height: 590px; display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .top span { display: flex; gap: 18px; }
+  .top i { font-style: normal; }
+  .top i:last-child { text-decoration: underline; text-underline-offset: 5px; }
+  .post-title, .post-body { overflow-wrap: anywhere; }
+  .post-title { text-wrap: balance; }
+  .post img { display: block; width: 100%; height: auto; }
+
+  .bakery .page { background: #f6cfc6; color: #6a1521; font-family: "Young Serif", Georgia, serif; }
+  .bakery .top { padding: 22px 28px; font-size: .88rem; }
+  .bakery .top strong { font-size: 1.25rem; font-weight: 400; }
+  .bakery .post { padding: 10px 28px 30px; }
+  .bakery .words { padding: 0 6% 26px; text-align: center; }
+  .bakery .post-title { font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height: 1.08; }
+  .bakery .post-body { margin: 14px auto 0; max-width: 44ch; font: 400 1rem/1.6 Georgia, serif; }
+  .bakery img { border-radius: 200px 200px 18px 18px; aspect-ratio: 16 / 6.4; object-fit: cover; }
+
+  .law .page { background: #fff; color: #14213a; font-family: Georgia, "Times New Roman", serif; }
+  .law .top { padding: 20px 32px; background: #14213a; color: #fff; font-size: .85rem; }
+  .law .top strong { font-size: 1.15rem; font-weight: 400; letter-spacing: .01em; }
+  .law .post { display: grid; grid-template-columns: 1fr 210px; gap: 32px; padding: 44px 32px; align-items: start; }
+  .law .post-title { font-size: clamp(1.5rem, 2.5vw, 2.05rem); line-height: 1.22; padding-bottom: 20px; border-bottom: 1px solid #b9a36a; }
+  .law .post-body { margin-top: 20px; font-size: 1.02rem; line-height: 1.75; }
+  .law img { aspect-ratio: 3 / 4; object-fit: cover; }
+
+  .surf .page { background: #0b5c6b; color: #fff; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .surf .top { padding: 18px 26px; font-size: 1.1rem; }
+  .surf .top strong { font-size: 1.6rem; color: #ffd84d; }
+  .surf .post { flex: 1; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .surf img { aspect-ratio: 16 / 6; object-fit: cover; }
+  .surf .words { padding: 26px 26px 32px; }
+  .surf .post-title { font-size: clamp(2.6rem, 5vw, 4.3rem); line-height: .92; letter-spacing: -.01em; text-wrap: wrap; }
+  .surf .post-body { margin-top: 16px; max-width: 50ch; font: 400 1rem/1.6 system-ui, sans-serif; }
+
+  .note { margin-top: 16px; color: var(--text-muted); font-size: .86rem; }
+
+  @media (max-width: 860px) {
+    .hero { padding: 52px 20px 48px; }
+    .intro { grid-template-columns: 1fr; gap: 22px; }
+    .stage { grid-template-columns: 1fr; margin-top: 36px; }
+    .editor img { display: none; }
+    .editor textarea { margin-bottom: 0; }
+    .page { min-height: 0; }
+  }
+  @media (max-width: 560px) {
+    .editor { padding: 18px; }
+    legend { float: none; width: 100%; padding: 14px 0 2px; }
+    fieldset { padding: 0 12px 12px; gap: 4px; }
+    fieldset span { padding: 9px 10px; font-size: .84rem; }
+    .top span { display: none; }
+    .law .post { grid-template-columns: 1fr; gap: 24px; padding: 30px 22px; }
+    .law img { aspect-ratio: 16 / 8; }
+    .bakery .post { padding: 6px 18px 20px; }
+    .surf .post-title { font-size: 2.9rem; }
+  }
+</style>

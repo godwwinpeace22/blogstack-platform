@@ -2,85 +2,311 @@
 import Layout from "../layouts/Layout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
-import Audiences from "../components/Audiences.astro";
-import ArticleGraphic from "../components/ArticleGraphic.astro";
-import BuyerQuestions from "../components/BuyerQuestions.astro";
-import PublishingShowcase from "../components/PublishingShowcase.astro";
-import PublishingTools from "../components/PublishingTools.astro";
-import PublishingOwnership from "../components/PublishingOwnership.astro";
-import GrowthTools from "../components/GrowthTools.astro";
-import AiAssistance from "../components/AiAssistance.astro";
-import AiTools from "../components/AiTools.astro";
-import SetupAssistant from "../components/SetupAssistant.astro";
-import Hosting from "../components/Hosting.astro";
-import { ACCESS_LABEL, ACCESS_URL, DEMO_URL, DOCS_URL } from "../lib/site";
+import FeatureHero from "../components/FeatureHero.astro";
+import { PLANS } from "@blogstack/core";
+import { ACCESS_LABEL, ACCESS_URL, DOCS_URL, INSTALLER_URL, SOURCE_URL } from "../lib/site";
+
+const docs = DOCS_URL + "/docs/";
+const command = `npx --yes ${INSTALLER_URL} add --project your-blog --site https://example.com`;
+const agency = PLANS.studio;
+const sections = [
+  ["writing", "Writing"],
+  ["install", "Adding it to a site"],
+  ["clients", "Working with clients"],
+  ["search", "Search and links"],
+  ["ai", "AI tools"],
+  ["moving", "Moving in and out"],
+  ["missing", "What’s missing"],
+];
+const writing = [
+  ["Everything a post needs", "Headings, pictures, quotes, lists, links, and highlighted code."],
+  ["Publish now or later", "Pick a date and time, and the post goes live by itself."],
+  ["Change a live post in private", "Readers keep seeing the current version until the changes are published."],
+  ["Approve before it goes out", "People with the Writer role can save drafts. An Editor publishes them."],
+];
+const frameworks = [
+  ["Next.js", "15 or newer", "Nothing else. Uses your layout", "nextjs"],
+  ["Astro", "5 or newer", "Add the adapter for your host, your header, and your footer", "astro"],
+  ["SvelteKit", "2 or newer", "Nothing else. Uses your layout", "sveltekit"],
+  ["Nuxt", "3 or newer", "Nothing else. Uses your layout", "nuxt"],
+  ["React Router", "7 or newer", "Add four lines to your routes file", "react-router"],
+  ["PHP, no framework", "8 or newer", "Add your header and footer", "php"],
+];
+const search = [
+  ["A title and description for search", "Write them for each post and see how they can look in results."],
+  ["Reminders while you write", "Spot a missing picture description, a skipped heading, or a post with no links to the rest of the blog."],
+  ["The technical parts", "Canonical links, structured data, social previews, a sitemap, and RSS."],
+  ["Reader numbers, if you want them", "Off on new blogs. Turn them on to see popular posts, referring sites, and clicked links, without cookies."],
+];
+const missing = [
+  ["Site builders and Laravel", "There are no ready-made pages for Webflow, Squarespace, or Laravel yet. Use the JSON API."],
+  ["Search, tags, and layouts outside Next.js", "The other frameworks get a simpler index and article page that you can extend."],
+  ["Editing together", "Two people can’t work on the same post at the same moment."],
+  ["More than one language per blog", "Each blog has a single language."],
+  ["Built-in comments and newsletters", "You can add your own provider for either one."],
+];
 ---
-<Layout title="BlogStax features | Write, publish, and improve your blog" description="Write and preview private drafts, publish articles on your own website, and use SEO checks, link reports, analytics, and AI suggestions.">
- <Navbar/>
- <main id="main-content">
-  <header class="m-section features-hero m-fade">
-    <div class="hero-copy">
-      <div class="m-eyebrow">Editing and publishing</div>
-      <h1>From first draft<br/>to <em>live on your site.</em></h1>
-      <p class="m-copy">Preview your draft in BlogStax and publish it to a page on your own domain. See where readers came from and which links they clicked.</p>
-      <div class="m-actions">
-        <a href={ACCESS_URL} class="m-button">{ACCESS_LABEL}</a>
-        <a href={DEMO_URL} class="m-link">See it on a live site</a>
+<Layout title="BlogStax features | A client blog in your own design" description="A simple editor for your client, blog pages inside the site you built, scheduling, WordPress import, link checks, and writing from your own AI tool.">
+  <Navbar/>
+  <main id="main-content" class="features">
+    <FeatureHero />
+
+    <nav class="jump" aria-label="On this page">
+      {sections.map(([id, label]) => <a href={"#" + id}>{label}</a>)}
+    </nav>
+
+    <section id="writing" class="wrap" aria-labelledby="writing-title">
+      <div class="lead">
+        <h2 id="writing-title">An editor your client can use on the first day</h2>
+        <p>They sign in, write, add a picture, and press Publish. There’s no code and no deploy, and nobody has to ask you to fix a typo.</p>
       </div>
-    </div>
-    <figure class="m-shell article-example">
-      <div class="m-panel">
-        <div class="article-address">fieldnotes.example/blog/july-release</div>
-        <ArticleGraphic kind="release" />
-        <div class="article-excerpt">
-          <span>Product update</span>
-          <p class="article-example-title">What changed in our July release</p>
-          <p>A shorter setup flow, faster search, and three improvements shaped by reader feedback.</p>
+      <figure class="shot">
+        <img class="crop-left" src="/images/feature-editor.webp" width="1800" height="1200" alt="The BlogStax editor with a draft about Sunday opening hours, a picture, and a preview of how the post can look in search" loading="lazy" decoding="async" />
+        <figcaption>The BlogStax editor, with an example post.</figcaption>
+      </figure>
+      <dl class="facts four">
+        {writing.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+      </dl>
+    </section>
+
+    <section id="install" class="band" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="lead">
+          <h2 id="install-title">One command adds the blog to your site</h2>
+          <p>It finds your framework and adds an index, article pages, a sitemap, and RSS. The files are yours to change, and it never replaces one you already have.</p>
+        </div>
+        <div class="command">
+          <code id="install-command">{command}</code>
+          <button type="button" data-copy="install-command">Copy command</button>
+        </div>
+        <div class="table">
+          <table>
+            <thead><tr><th scope="col">Your site</th><th scope="col">Version</th><th scope="col">What’s left for you</th><th scope="col">Guide</th></tr></thead>
+            <tbody>
+              {frameworks.map(([name, version, left, slug]) => (
+                <tr><th scope="row">{name}</th><td>{version}</td><td>{left}</td><td><a href={"/blog/add-a-blog-to-" + slug} aria-label={"Guide for " + name}>Read the guide</a></td></tr>
+              ))}
+              <tr><th scope="row">Anything else</th><td>Any</td><td>Build the pages yourself with the JSON API</td><td><a href={docs + "api-reference"}>See the API</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="aside">On Next.js you also get search, tags, pagination, and three layouts. Published posts appear within about a minute on every framework.</p>
+      </div>
+    </section>
+
+    <section id="clients" class="wrap" aria-labelledby="clients-title">
+      <div class="side">
+        <div>
+          <h2 id="clients-title">All your clients in one account, under your name</h2>
+          <p>Each client signs in to a workspace with your studio’s name and logo, and sees only their own blog.</p>
+          <ul>
+            <li>Up to {agency.maxProjects} blogs and 50 people on the Agency plan</li>
+            <li>Invite a client by email. They don’t need a plan of their own</li>
+            <li>Remove the BlogStax badge from every blog</li>
+          </ul>
+          <p class="aside">The shared sign-in and account pages still say BlogStax.</p>
+          <a class="m-link" href="/pricing">See plans and prices</a>
+        </div>
+        <figure class="shot">
+          <img src="/images/feature-blogs.webp" width="1800" height="1097" alt="A bakery’s blog in BlogStax under the studio name Okoye Studio, with two published posts, one scheduled, and one draft" loading="lazy" decoding="async" />
+          <figcaption>An example client blog inside a studio’s workspace.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="search" class="wrap" aria-labelledby="search-title">
+      <div class="lead">
+        <h2 id="search-title">Help with search, and a warning when a link breaks</h2>
+        <p>The link checker visits the links in every published post, and shows you which ones are broken and where they are.</p>
+      </div>
+      <figure class="shot narrow">
+        <img src="/images/feature-links.webp" width="1400" height="478" alt="A list of article links: one broken, one healthy, and one that redirects" loading="lazy" decoding="async" />
+        <figcaption>Example results: weekly checks on the Site plan, and daily on Agency.</figcaption>
+      </figure>
+      <dl class="facts two">
+        {search.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+      </dl>
+      <p class="more"><a class="m-link" href={docs + "seo"}>Read about SEO</a><a class="m-link" href={docs + "analytics"}>Read about links and analytics</a></p>
+    </section>
+
+    <section id="ai" class="wrap" aria-labelledby="ai-title">
+      <div class="side chat-side">
+        <figure class="chat">
+          <div>
+            <p class="you">Read my last three posts, then draft one about opening on Sundays.</p>
+            <ul>
+              <li>Read 3 articles</li>
+              <li>Saved “We’re now open on Sundays” as a private draft</li>
+              <li>Checked it for search: add a description</li>
+            </ul>
+            <p>The draft is ready in BlogStax. I kept it short, like your others. Would you like me to add the search description?</p>
+          </div>
+          <figcaption>Example conversation.</figcaption>
+        </figure>
+        <div>
+          <h2 id="ai-title">Draft from the AI tool you already use</h2>
+          <p>Connect Claude Code, Codex, Cursor, or another tool that supports MCP. It can read the blog, write drafts, and tidy old posts.</p>
+          <p>You decide whether it may publish. With a drafts-only key, nothing it does changes what readers see.</p>
+          <p class="more"><a class="m-link" href={docs + "mcp"}>Connect your AI tool</a><a class="m-link" href={docs + "agents"}>See the assistants inside BlogStax</a></p>
         </div>
       </div>
-      <figcaption class="m-small">Example article layout</figcaption>
-    </figure>
-  </header>
-  <div class="m-rule"></div>
-  <PublishingTools />
-  <div class="m-rule"></div>
-  <PublishingShowcase />
-  <div class="m-rule"></div>
-  <section class="m-section frontend-section" aria-labelledby="frontend-title">
-    <h2 class="m-title" id="frontend-title">UI components</h2>
-    <p class="m-copy">Add article pages inside your existing project. Set their type, layout, and navigation to suit your site.</p>
-    <div class="frontend-layouts">
-      <article>
-        <div class="layout-visual visual-grid" aria-hidden="true"><i></i><i></i><i></i></div>
-        <h3>Blog pages</h3>
-        <p>Blog index, article pages, search, tags, and pagination. Loading, empty, and error states are included.</p>
-      </article>
-      <article>
-        <div class="layout-visual visual-editorial" aria-hidden="true"><i></i><div><b></b><b></b><b></b></div></div>
-        <h3>Editable source</h3>
-        <p>Use the MIT-licensed React package or copy source from the component registry.</p>
-      </article>
-      <article>
-        <div class="layout-visual visual-code"><code>new BlogStackClient(...)</code></div>
-        <h3>SDK and API</h3>
-        <p>Fetch published posts as JSON from any language, or use the typed JavaScript SDK.</p>
-      </article>
-    </div>
-    <a class="m-link" href={DOCS_URL + "/docs/components"}>Explore the components</a>
-  </section>
-  <div class="m-rule"></div><GrowthTools/><div class="m-rule"></div><AiAssistance/><div class="m-rule"></div><AiTools/><div class="m-rule"></div><Audiences/><div class="m-rule"></div><SetupAssistant/><div class="m-rule"></div><PublishingOwnership/><div class="m-rule"></div><Hosting/>
-  <section class="m-section integrations" aria-labelledby="integrations-title">
-    <div class="m-split">
-      <h2 class="m-title" id="integrations-title">Comments and <em>newsletters</em></h2>
-      <div>
-        <p class="m-copy">Add your own comments component below a post and a newsletter signup form on the blog.</p>
-        <p class="m-small">Provider accounts and charges are separate.</p>
-        <a class="m-link" href={DOCS_URL + "/docs/integrations"}>See the integration guide</a>
+    </section>
+
+    <section id="moving" class="wrap" aria-labelledby="moving-title">
+      <div class="lead">
+        <h2 id="moving-title">Easy to bring a blog in, and easy to leave</h2>
+        <p>Choose a WordPress export, and BlogStax shows what it found before it saves anything.</p>
       </div>
-    </div>
-  </section>
-  <div class="m-rule"></div><BuyerQuestions/><div class="m-rule"></div>
-  <section class="m-section features-cta"><div class="m-eyebrow">BlogStax Cloud</div><h2 class="m-title">Get your first post<br/><em>onto your website.</em></h2><div class="m-actions"><a class="m-button" href={ACCESS_URL}>{ACCESS_LABEL}</a><a class="m-link" href="/pricing">See pricing</a></div></section>
- </main><Footer/>
+      <figure class="shot narrow">
+        <img src="/images/feature-import.webp" width="1200" height="431" alt="The WordPress import screen: five posts found, with options to copy images and keep the original dates" loading="lazy" decoding="async" />
+        <figcaption>The import screen, with an example file.</figcaption>
+      </figure>
+      <div class="inout">
+        <div>
+          <h3>Coming in</h3>
+          <ul>
+            <li>Posts, pictures, tags, dates, and search details from WordPress</li>
+            <li>Links between posts updated to their new addresses</li>
+            <li>A redirects file for addresses that change</li>
+            <li>A list of posts that need a look, such as ones with tables</li>
+          </ul>
+          <a class="m-link" href={docs + "wordpress"}>Read the import guide</a>
+        </div>
+        <div>
+          <h3>Going out</h3>
+          <ul>
+            <li>Posts, drafts, and tags as JSON</li>
+            <li>The original picture files</li>
+            <li>The blog pages, which already live in your project</li>
+            <li>The whole platform, under the MIT license, to run in your own Cloudflare account</li>
+          </ul>
+          <p class="more"><a class="m-link" href={docs + "media"}>See how exports work</a><a class="m-link" href={SOURCE_URL}>Get the source</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="missing" class="wrap" aria-labelledby="missing-title">
+      <div class="lead">
+        <h2 id="missing-title">What it doesn’t do yet</h2>
+        <p>Better to find out now than halfway through a client project.</p>
+      </div>
+      <dl class="gaps">
+        {missing.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+      </dl>
+      <a class="m-link" href="/compare">Compare BlogStax with the alternatives</a>
+    </section>
+
+    <section class="wrap end" aria-labelledby="end-title">
+      <h2 id="end-title">Try it on one site</h2>
+      <p>It’s free until paid plans open, and you don’t need a card.</p>
+      <div class="m-actions"><a class="m-button" href={ACCESS_URL}>{ACCESS_LABEL}</a><a class="m-link" href={docs + "quickstart"}>Read the quickstart</a></div>
+    </section>
+  </main>
+  <Footer/>
 </Layout>
-<style>.features-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:75px;align-items:center;padding-top:72px;padding-bottom:84px}.features-hero h1{font:500 clamp(2.7rem,5vw,4.6rem)/1.07 var(--sans);letter-spacing:-.055em;text-wrap:balance}.features-hero h1 em{font: 600 1.12em var(--sans);color:var(--accent); font-style: normal; }.article-example{margin:0;min-width:0}.article-address{padding:13px 19px;border-bottom:1px solid var(--border);color:var(--text-muted);font:.7rem var(--code);overflow-wrap:anywhere}.article-excerpt{padding:20px 22px 24px;color:var(--text-muted);font-size:.87rem}.article-excerpt>span{color:var(--accent);font:.7rem var(--sans)}.article-example-title{font: 600 clamp(1.85rem,3.15vw,2.7rem)/1.01 var(--sans);color:var(--text);margin:9px 0 12px}.article-example figcaption{padding:10px 10px 4px}.frontend-layouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin:45px 0 32px}.frontend-layouts h3{margin:22px 0 14px}.frontend-layouts p{color:var(--text-muted);font-size:.94rem}.layout-visual{height:150px;background:var(--surface);padding:24px;border-radius:12px;display:flex;gap:10px;align-items:center}.visual-grid i{height:95px;flex:1;border-radius:5px;background:linear-gradient(150deg,#383e2c,#1c1e18);position:relative}.visual-grid i:after{content:"";position:absolute;bottom:15px;left:10px;right:10px;height:5px;background:#666d54;border-radius:3px}.visual-editorial i{width:47%;height:100%;border-radius:5px;background:#30382a}.visual-editorial>div{flex:1}.visual-editorial b{display:block;height:6px;border-radius:2px;background:#38383d;margin:12px 0}.visual-editorial b:first-child{background:#70716a;width:80%}.visual-code code{font-size:.76rem;line-height:1.7;overflow-wrap:anywhere;color:#c2cd9c}.integrations .m-copy{margin:0 0 18px}.integrations .m-link{display:inline-block;margin-top:24px}.features-cta{padding-top:50px;padding-bottom:100px;text-align:center}.features-cta .m-title{margin:auto}.features-cta .m-actions{justify-content:center}@media(max-width:900px){.features-hero{gap:36px;grid-template-columns:1fr 1fr}.frontend-layouts{gap:20px}}@media(max-width:700px){.features-hero{grid-template-columns:1fr;padding-top:70px;padding-bottom:70px}.features-hero h1{font-size:clamp(2.7rem,10vw,4rem)}.article-example{max-width:500px;width:100%;justify-self:center}.frontend-layouts{grid-template-columns:1fr;gap:34px}.layout-visual{max-width:440px}.features-cta{padding-bottom:70px}}</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+    const label = button.textContent!;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById(button.dataset.copy!)!.textContent!);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select the text to copy it";
+      }
+      setTimeout(() => (button.textContent = label), 2500);
+    });
+  });
+</script>
+
+<style>
+  .wrap { max-width: 1240px; margin: auto; padding: 76px 32px; }
+  section[id] { scroll-margin-top: 84px; }
+  h2 { font-size: clamp(1.9rem, 3.3vw, 2.9rem); line-height: 1.1; letter-spacing: -.035em; font-weight: 600; max-width: 20ch; }
+  h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+  .lead { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px 64px; align-items: end; }
+  .lead p, .side p, .end p { color: var(--text-muted); font-size: 1.04rem; line-height: 1.7; max-width: 52ch; text-wrap: pretty; }
+
+  .jump { max-width: 1240px; margin: auto; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 8px 26px; }
+  .jump a { padding: 8px 0; font-size: .94rem; color: var(--text-muted); text-decoration: underline; text-decoration-color: var(--border-light); text-underline-offset: 6px; }
+  .jump a:hover { color: var(--text); text-decoration-color: var(--accent); }
+
+  .shot { margin: 44px 0 0; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
+  .shot.narrow { max-width: 980px; }
+  figcaption { margin-top: 12px; font-size: .86rem; color: var(--text-muted); }
+
+  .facts { display: grid; gap: 30px 44px; margin-top: 44px; }
+  .four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 980px; }
+  dt { font-weight: 600; line-height: 1.4; }
+  dd { margin-top: 7px; color: var(--text-muted); font-size: .96rem; line-height: 1.65; text-wrap: pretty; }
+
+  .band { background: var(--accent); color: #12140a; position: relative; z-index: 1; }
+  .band .lead p, .band .aside { color: #33380f; }
+  .command { display: flex; align-items: center; gap: 18px; margin-top: 36px; padding: 16px 16px 16px 22px; background: #12140a; color: #f4f7df; border-radius: 10px; }
+  .command code { flex: 1; min-width: 0; font: .86rem/1.7 var(--code); overflow-wrap: anywhere; }
+  .command button { flex-shrink: 0; min-height: 42px; padding: 10px 17px; border: 0; border-radius: 7px; background: #f4f7df; color: #12140a; font: 600 .88rem var(--sans); cursor: pointer; }
+  .command button:hover { background: #fff; }
+  .band a:focus-visible { outline-color: #12140a; }
+  .table { margin-top: 36px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: .98rem; }
+  th, td { padding: 14px 20px 14px 0; border-bottom: 1px solid #12140a33; vertical-align: top; }
+  thead th { font-size: .88rem; font-weight: 500; }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  td a { text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+  td a:hover { text-decoration-thickness: 2px; }
+  .aside { margin-top: 22px; font-size: .94rem !important; }
+
+  .side { display: grid; grid-template-columns: 5fr 8fr; gap: 60px; align-items: center; }
+  .side p { margin-top: 18px; }
+  .side .shot { margin: 0; }
+  ul { list-style: none; display: grid; gap: 12px; margin-top: 22px; }
+  .wrap li { padding-left: 22px; position: relative; line-height: 1.6; }
+  .wrap li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 9px; height: 2px; background: var(--accent); }
+  .side .m-link { display: inline-block; margin-top: 22px; }
+  .more { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 32px; }
+  .side .more { margin-top: 22px; }
+  .side .more .m-link { margin-top: 0; color: var(--text); }
+  .inout .more { margin-top: 0; }
+
+  .chat-side { grid-template-columns: 1fr 1fr; }
+  .chat { margin: 0; }
+  .chat > div { padding: 30px; display: grid; gap: 20px; border-radius: 10px; background: var(--surface-2); }
+  .chat p { margin: 0; color: var(--text); font-size: .98rem; }
+  .chat .you { justify-self: end; max-width: 34ch; padding: 13px 17px; border-radius: 14px 14px 4px 14px; background: #2b2b30; }
+  .chat ul { margin: 0; color: var(--text-muted); font-size: .92rem; }
+
+  .inout { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 64px; max-width: 1060px; margin-top: 48px; }
+  .inout ul { margin: 18px 0 24px; color: var(--text-muted); }
+
+  .gaps { margin: 40px 0 32px; border-top: 1px solid var(--border-light); }
+  .gaps div { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px 40px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+  .gaps dd { margin: 0; }
+  .end { padding-top: 40px; padding-bottom: 110px; }
+  .end p { margin-top: 14px; }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 64px 20px; }
+    .jump { padding: 0 20px; }
+    .lead, .side, .chat-side { grid-template-columns: 1fr; gap: 18px; }
+    .side { gap: 36px; }
+    .chat-side > div { order: -1; }
+    .four { grid-template-columns: 1fr 1fr; }
+    .shot { margin-top: 32px; }
+  }
+  @media (max-width: 640px) {
+    .four, .two, .inout, .gaps div { grid-template-columns: 1fr; }
+    .command { flex-direction: column; align-items: stretch; padding: 18px; }
+    thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    table, tbody { display: block; }
+    tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 16px 0; border-bottom: 1px solid #12140a33; }
+    tbody th, tbody td { border: 0; padding: 0; }
+    tbody td:nth-child(2) { text-align: right; }
+    tbody td:nth-child(3) { grid-column: 1 / -1; }
+    .chat > div { padding: 20px; }
+    /* Show part of a screen at a readable size instead of all of it. */
+    .crop-left { aspect-ratio: 1; object-fit: cover; object-position: left top; }
+  }
+</style>

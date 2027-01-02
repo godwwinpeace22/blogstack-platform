@@ -303,6 +303,26 @@ function formatDate(date: Date) {
     font-style: italic;
   }
 
+  .post-content :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .post-content :global(th),
+  .post-content :global(td) {
+    padding: 0.7rem 2.5rem 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .post-content :global(td) {
+    color: var(--text-muted);
+  }
+
   .post-content :global(hr) {
     border: none;
     border-top: 1px solid var(--border);
