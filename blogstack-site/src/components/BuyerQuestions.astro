@@ -1,56 +1,86 @@
 ---
-import { DOCS_URL } from "../lib/site";
-const questions = [
+import { BETA_LIMITS } from "@blogstack/core";
+import { DOCS_URL, SUPPORT_EMAIL } from "../lib/site";
+const docs = DOCS_URL + "/docs/";
+const questions: { id?: string; question: string; answer: string; href?: string; link?: string }[] = [
   {
-    question: "What does my client see?",
-    answer: "A workspace with only their blog in it, where they can write, add images, preview, and publish. It carries your workspace name and logo. The shared sign-in and account pages say BlogStax.",
-    href: DOCS_URL + "/docs/components#branding",
+    question: "Will it work with the site I built?",
+    answer: "One command works with Next.js, Astro, SvelteKit, Nuxt, React Router, and PHP. Anywhere else, fetch posts from the JSON API and build the pages yourself. Your site stays with its current host.",
+    href: "/features#install",
+    link: "See what each one needs",
+  },
+  {
+    question: "Will my client find it easy?",
+    answer: "They get a workspace with only their blog in it. They write, add pictures, preview, and publish. You can also let them save drafts that you approve.",
+    href: "/features#writing",
+    link: "See the editor",
+  },
+  {
+    question: "Whose name is on it?",
+    answer: "Yours. The workspace shows your studio’s name and logo, and you can remove the BlogStax badge from the blog. The shared sign-in and account pages say BlogStax.",
+    href: docs + "components#branding",
     link: "Read about branding",
   },
   {
-    question: "Do I need to redeploy for every post?",
-    answer: "No. Publish in the dashboard and the post appears on the site within about a minute.",
-    href: DOCS_URL + "/docs/quickstart#rendering-and-navigation",
-    link: "See how posts are refreshed",
-  },
-  {
     question: "Can I bring a client’s WordPress posts?",
-    answer: "Yes. Import the WordPress export file, and posts keep their text, images, dates, and addresses. You get a redirects file for links that move. Tables, forms, and shortcodes need a quick check.",
-    href: DOCS_URL + "/docs/wordpress",
+    answer: "Yes. Import the WordPress export file, and posts keep their text, pictures, dates, and tags. You get a redirects file for addresses that change. Tables, forms, and shortcodes need a quick check.",
+    href: docs + "wordpress",
     link: "Read the import guide",
   },
   {
-    question: "Do I need to move my website to Cloudflare?",
-    answer: "Your frontend can stay with its current host. Use BlogStax Cloud or run the publishing backend in your own Cloudflare account.",
-    href: DOCS_URL + "/docs/self-hosting",
+    question: "What happens when it stops being free?",
+    answer: `We’ll email you at least ${BETA_LIMITS.noticeDays} days before, and nothing is charged automatically. If you don’t choose a plan, editing stops, posts stay online for another 30 days, and you can export everything for 90 days.`,
+    href: "/pricing",
+    link: "See the prices",
+  },
+  {
+    question: "What if I want to leave?",
+    answer: "Export every post, draft, and tag as JSON, and download the original pictures. The blog pages are already files in your project, so the design stays with the site.",
+    href: docs + "media",
+    link: "See how exports work",
+  },
+  {
+    id: "self-hosting",
+    question: "What if BlogStax goes away?",
+    answer: "The whole platform is open source under the MIT license. You can run it in your own Cloudflare account, today or later.",
+    href: docs + "self-hosting",
     link: "Read the self-hosting guide",
   },
   {
-    question: "Which websites does it work with?",
-    answer: "One command works with Next.js, Astro, SvelteKit, Nuxt, React Router, and PHP. Anywhere else, fetch posts from the JSON API and build the pages yourself.",
-    href: "/blog",
-    link: "Find your framework’s guide",
+    question: "Who do I ask for help?",
+    answer: "Email us, and you’ll reach the people who build it.",
+    href: "mailto:" + SUPPORT_EMAIL,
+    link: SUPPORT_EMAIL,
   },
 ];
 ---
-<section class="m-section" id="questions" aria-labelledby="questions-title">
-  <div class="m-split questions">
-    <div><h2 class="m-title" id="questions-title">Will it fit<br/><em>my website?</em></h2></div>
-    <dl>
-      {questions.map(({ question, answer, href, link }) => (
-        <div>
-          <dt>{question}</dt>
-          <dd><p>{answer}</p><a class="m-link" href={href}>{link}</a></dd>
-        </div>
-      ))}
-    </dl>
+<section class="wrap questions" id="questions" aria-labelledby="questions-title">
+  <h2 id="questions-title">Questions to ask before you add it to a client’s site</h2>
+  <div>
+    {questions.map(({ id, question, answer, href, link }) => (
+      <details id={id}>
+        <summary>{question}</summary>
+        <p>{answer}</p>
+        {href && <a class="m-link" href={href}>{link}</a>}
+      </details>
+    ))}
   </div>
 </section>
+<script>
+  // Old links to /#self-hosting open the answer that covers it.
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target instanceof HTMLDetailsElement) target.open = true;
+</script>
 <style>
-  .questions { align-items: start; }
-  .questions dl { margin: 0; }
-  .questions dl div { border-bottom: 1px solid var(--border); padding: 10px 0 20px; margin-bottom: 14px; }
-  .questions dt { font-size: 1.12rem; font-weight: 500; letter-spacing: -.02em; }
-  .questions dd { margin: 4px 0 0; }
-  .questions dd p { color: var(--text-muted); margin-bottom: 6px; }
+  .questions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px 72px; align-items: start; }
+  details { border-bottom: 1px solid var(--border); scroll-margin-top: 110px; }
+  details:first-child { border-top: 1px solid var(--border); }
+  summary { display: flex; justify-content: space-between; gap: 20px; padding: 19px 0; cursor: pointer; font-size: 1.1rem; font-weight: 600; letter-spacing: -.01em; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; flex-shrink: 0; width: 11px; height: 11px; margin: 7px 5px 0 0; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  details[open] summary::after { transform: rotate(-135deg); margin-top: 12px; }
+  summary:hover { color: var(--accent); }
+  details p { color: var(--text-muted); line-height: 1.7; max-width: 62ch; }
+  details .m-link { display: inline-block; margin: 12px 0 24px; }
+  @media (max-width: 900px) { .questions { grid-template-columns: 1fr; } }
 </style>

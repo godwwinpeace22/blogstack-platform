@@ -2,3 +2,5 @@
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400 900;font-display:swap;src:url("/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2")}
 @font-face{font-family:"Schibsted Grotesk";font-style:italic;font-weight:400 900;font-display:swap;src:url("/fonts/schibsted-grotesk-latin-wght-italic.woff2") format("woff2")}
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400 900;font-display:swap;src:url("/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+100-130,U+132-151,U+154-17E,U+18F,U+192,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+20A9,U+20B9-20BA,U+20BD,U+20BF,U+2113}
+@font-face{font-family:"Young Serif";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/young-serif-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}

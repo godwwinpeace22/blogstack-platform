@@ -313,8 +313,14 @@ else {
 step("Check the live sites");
 if (dry) console.log("    would check the public addresses");
 else {
+  // Taken from the page just built, so rewording it never breaks this check.
+  const homeHeading = readFileSync(
+    resolve(root, "blogstack-site/dist/index.html"),
+    "utf8",
+  ).match(/<h2[^>]*>([^<]{15,})<\/h2>/)?.[1];
+  if (!homeHeading) fail("The built home page has no heading to check.");
   const checks = [
-    ["https://blogstax.dev/", "run it in your website’s folder"],
+    ["https://blogstax.dev/", homeHeading],
     ["https://blogstax.dev/pricing/", "Then priced per agency"],
     ["https://blogstax.dev/blog/introducing-blogstax/", "WordPress import"],
     ["https://blogstax.dev/compare/hyvor-blogs/", "Side by side"],

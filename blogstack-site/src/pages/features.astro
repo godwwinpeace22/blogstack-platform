@@ -16,7 +16,6 @@ const sections = [
   ["search", "Search and links"],
   ["ai", "AI tools"],
   ["moving", "Moving in and out"],
-  ["missing", "What’s missing"],
 ];
 const writing = [
   ["Everything a post needs", "Headings, pictures, quotes, lists, links, and highlighted code."],
@@ -37,13 +36,6 @@ const search = [
   ["Reminders while you write", "Spot a missing picture description, a skipped heading, or a post with no links to the rest of the blog."],
   ["The technical parts", "Canonical links, structured data, social previews, a sitemap, and RSS."],
   ["Reader numbers, if you want them", "Off on new blogs. Turn them on to see popular posts, referring sites, and clicked links, without cookies."],
-];
-const missing = [
-  ["Site builders and Laravel", "There are no ready-made pages for Webflow, Squarespace, or Laravel yet. Use the JSON API."],
-  ["Search, tags, and layouts outside Next.js", "The other frameworks get a simpler index and article page that you can extend."],
-  ["Editing together", "Two people can’t work on the same post at the same moment."],
-  ["More than one language per blog", "Each blog has a single language."],
-  ["Built-in comments and newsletters", "You can add your own provider for either one."],
 ];
 ---
 <Layout title="BlogStax features | A client blog in your own design" description="A simple editor for your client, blog pages inside the site you built, scheduling, WordPress import, link checks, and writing from your own AI tool.">
@@ -185,17 +177,6 @@ const missing = [
       </div>
     </section>
 
-    <section id="missing" class="wrap" aria-labelledby="missing-title">
-      <div class="lead">
-        <h2 id="missing-title">What it doesn’t do yet</h2>
-        <p>Better to find out now than halfway through a client project.</p>
-      </div>
-      <dl class="gaps">
-        {missing.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
-      </dl>
-      <a class="m-link" href="/compare">Compare BlogStax with the alternatives</a>
-    </section>
-
     <section class="wrap end" aria-labelledby="end-title">
       <h2 id="end-title">Try it on one site</h2>
       <p>It’s free until paid plans open, and you don’t need a card.</p>
@@ -281,9 +262,6 @@ const missing = [
   .inout { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 64px; max-width: 1060px; margin-top: 48px; }
   .inout ul { margin: 18px 0 24px; color: var(--text-muted); }
 
-  .gaps { margin: 40px 0 32px; border-top: 1px solid var(--border-light); }
-  .gaps div { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px 40px; padding: 18px 0; border-bottom: 1px solid var(--border); }
-  .gaps dd { margin: 0; }
   .end { padding-top: 40px; padding-bottom: 110px; }
   .end p { margin-top: 14px; }
 
@@ -297,7 +275,7 @@ const missing = [
     .shot { margin-top: 32px; }
   }
   @media (max-width: 640px) {
-    .four, .two, .inout, .gaps div { grid-template-columns: 1fr; }
+    .four, .two, .inout { grid-template-columns: 1fr; }
     .command { flex-direction: column; align-items: stretch; padding: 18px; }
     thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
     table, tbody { display: block; }

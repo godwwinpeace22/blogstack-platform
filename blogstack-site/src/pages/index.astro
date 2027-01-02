@@ -1,22 +1,62 @@
 ---
+import { BETA_LIMITS, PLANS } from "@blogstack/core";
 import Layout from "../layouts/Layout.astro";
-import PricingPlans from "../components/PricingPlans.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
-import Audiences from "../components/Audiences.astro";
-import ArticleGraphic from "../components/ArticleGraphic.astro";
-import BuyerQuestions from "../components/BuyerQuestions.astro";
-import GrowthTools from "../components/GrowthTools.astro";
+import ClientSites from "../components/ClientSites.astro";
 import SocialProof from "../components/SocialProof.astro";
-import PublishingFlow from "../components/PublishingFlow.astro";
-import PublishingTools from "../components/PublishingTools.astro";
-import PublishingOwnership from "../components/PublishingOwnership.astro";
-import AiAssistance from "../components/AiAssistance.astro";
-import SetupAssistant from "../components/SetupAssistant.astro";
-import Hosting from "../components/Hosting.astro";
-import { BETA_LIMITS, PLANS } from "@blogstack/core";
-import AiTools from "../components/AiTools.astro";
+import PricingPlans from "../components/PricingPlans.astro";
+import BuyerQuestions from "../components/BuyerQuestions.astro";
 import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
+
+/**
+ * The order of this page follows one visitor's questions: what is it, what
+ * changes for me, how does it work, can I see one, how does it compare, what
+ * does it cost, what could go wrong, where do I start.
+ */
+const requests = [
+  "Hi! Could you put this post up for me? It’s in the Word file",
+  "Sorry, one typo in paragraph two!",
+  "Can we swap the photo?",
+  "Could it go live on Tuesday at 9 instead?",
+];
+const steps = [
+  ["You run one command", "It finds your framework and adds the blog pages to the site. None of your files are replaced."],
+  ["You invite the client", "They get an email, sign in, and see only their own blog, with your studio’s name on it."],
+  ["They publish", "The post appears on their site within about a minute. You don’t deploy anything."],
+];
+const perBlog = Math.round(PLANS.studio.monthly / PLANS.studio.maxProjects!);
+const benefits = [
+  ["Say yes to the blog", "Add one to a site you’ve already finished, without rebuilding it or starting a second system."],
+  ["Get your afternoons back", "The client writes, corrects, and schedules their own posts. You stop being the upload button."],
+  ["Nothing extra to patch", "There’s no WordPress, theme, or plugin to keep updated beside the site. We look after the editor."],
+  ["A service to charge for", `Ten client blogs will cost you $${PLANS.studio.monthly} a month, so about $${perBlog} each. What you charge for looking after them is up to you.`],
+];
+const features = [
+  ["Scheduling", "Posts go live at the time you pick"],
+  ["Approval", "Writers save drafts, and an Editor publishes"],
+  ["Your design", "The blog uses your site’s fonts and colors"],
+  ["Search", "Titles, descriptions, structured data, sitemap, RSS"],
+  ["Link checks", "See which links broke, and in which post"],
+  ["WordPress import", "Posts, pictures, tags, and dates"],
+  ["AI tools", "Draft from Claude Code, Codex, or Cursor"],
+  ["Export", "Posts as JSON, pictures as the original files"],
+];
+const posts = [
+  ["what-to-write-about", "Fifteen things a small business can write about"],
+  ["plan-a-month-of-posts", "Plan a month of posts in one hour"],
+  ["write-a-clear-title", "Write a title people understand"],
+];
+const demo = DEMO_URL.replace(/\/+$/, "");
+const compare = [
+  ["Who can publish", "Your client", "Your client", "Someone who can edit the code"],
+  ["Who builds the blog pages", "One command adds them", "A theme, or you", "You"],
+  ["Matches the site you built", "Yes, it’s part of it", "Only if you rebuild the design as a theme", "Yes, it’s part of it"],
+  ["Time to go live", "About a minute", "Right away", "After a new build"],
+  ["What you keep updated", "Your website", "Your website, WordPress, its theme, and plugins", "Your website"],
+  ["Client can edit other pages", "No, only the blog", "Yes", "No"],
+  ["Cost", `Free for now, then $${PLANS.solo.monthly} a month, or $${PLANS.studio.monthly} for ${PLANS.studio.maxProjects} blogs`, "Free software, plus hosting and upkeep", "Free, plus your time on every post"],
+];
 ---
 
 <Layout
@@ -24,1290 +64,218 @@ import { ACCESS_URL, ACCESS_LABEL, DEMO_URL, DOCS_URL } from "../lib/site";
   description="For agencies and freelancers. Add a blog to a client’s existing site, match its design, and give the client a simple editor. Works with Next.js, Astro, SvelteKit, Nuxt, React Router, and PHP."
 >
   <Navbar/>
-
-  <main id="main-content">
-    <div class="hero">
-      <div class="hero-grid"></div>
-      <div class="hero-glow"></div>
-
-      <div class="hero-badge">
-        <div class="hero-badge-dot"></div>
-        Free for now · no card needed
-      </div>
-
-      <h1>Give clients a blog<br /><em>inside the site you built.</em></h1>
-      <p class="hero-sub">They write in a simple editor. Posts appear at <strong>theirsite.com/blog</strong> in your design, with no WordPress install to maintain.</p>
-      <p class="hero-framework">One command for <a href="/blog/add-a-blog-to-nextjs">Next.js</a>, <a href="/blog/add-a-blog-to-astro">Astro</a>, <a href="/blog/add-a-blog-to-sveltekit">SvelteKit</a>, <a href="/blog/add-a-blog-to-nuxt">Nuxt</a>, <a href="/blog/add-a-blog-to-react-router">React Router</a>, and <a href="/blog/add-a-blog-to-php">PHP</a>. A <a href={DOCS_URL + "/docs/api-reference"}>JSON API</a> for everything else.</p>
-
-      <div class="hero-actions">
-        <a href={ACCESS_URL} class="btn btn-primary">{ACCESS_LABEL}</a>
-        <a href={DEMO_URL} class="btn btn-demo">See it on a live site <span aria-hidden="true">↗</span></a>
-      </div>
-
-      <div class="hero-code-preview">
-        <div class="code-window">
-          <div class="code-titlebar">
-            <div class="code-dots">
-              <div class="code-dot"></div>
-              <div class="code-dot"></div>
-              <div class="code-dot"></div>
-            </div>
-            <span class="code-filename">How BlogStax works</span>
-            <div class="code-tabs">
-              <button type="button" class="code-tab active" data-tab-target="editor" aria-controls="tab-editor" aria-pressed="true">Publish</button>
-              <button type="button" class="code-tab" data-tab-target="sdk" aria-controls="tab-sdk" aria-pressed="false">Install</button>
-              <button type="button" class="code-tab" data-tab-target="components" aria-controls="tab-components" aria-pressed="false">Components</button>
-            </div>
-          </div>
-          <div id="tab-editor" class="tab-content active">
-            <PublishingFlow />
-          </div>
-          <div id="tab-sdk" class="tab-content">
-<pre>Copy the install command from your BlogStax dashboard
-and run it in your website’s folder.
-
-Found Astro. Adding 7 files:
-
-✓ Blog index and article pages at /blog
-✓ Search metadata, sitemap and RSS
-✓ Your site’s own font and colors
-✓ None of your existing files are replaced</pre>
-          </div>
-          <div id="tab-components" class="tab-content">
-<pre><span class="t-keyword">import</span> { <span class="t-type">Blog</span> } <span class="t-keyword">from</span> <span class="t-str">'@/components/ui/blog'</span>
-
-<span class="t-comment">// A complete blog, installed as editable source</span>
-<span class="t-keyword">export default function</span> <span class="t-fn">BlogPage</span>() &#123;
-  <span class="t-keyword">return</span> (
-    &lt;<span class="t-type">Blog</span>
-      <span class="t-prop">projectSlug</span>=<span class="t-str">"acme"</span>
-      <span class="t-prop">title</span>=<span class="t-str">"Acme journal"</span>
-      <span class="t-prop">layout</span>=<span class="t-str">"editorial"</span>
-    /&gt;
-  )
-&#125;
-
-<span class="t-comment">// Search, tags, pagination and article pages are included</span></pre>
-          </div>
+  <main id="main-content" class="home">
+    <header class="wrap hero">
+      <h1><span>Give clients a blog</span> <span>inside the site you built.</span></h1>
+      <div class="pitch">
+        <p>They write in a simple editor. Posts appear at <strong>theirsite.com/blog</strong> in your design, with no WordPress to look after.</p>
+        <div class="m-actions">
+          <a href={ACCESS_URL} class="m-button">{ACCESS_LABEL}</a>
+          <a href={DEMO_URL} class="m-link">See a live blog</a>
         </div>
+        <p class="small">Free until paid plans open. No card needed.</p>
       </div>
-    </div>
-
-    <div class="stats-bar">
-      <div class="stat"><div class="stat-num">/blog</div><div class="stat-label">On the client’s own domain</div></div>
-      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Frameworks with a<br />one-command setup</div></div>
-      <div class="stat"><div class="stat-num">MIT</div><div class="stat-label">The whole platform</div></div>
-      <div class="stat"><div class="stat-num">$0</div><div class="stat-label">Until paid plans open<br />No card needed</div></div>
-      <div class="stat"><div class="stat-num">{PLANS.studio.maxProjects}</div><div class="stat-label">Client blogs<br />in one account</div></div>
-    </div>
+      <ClientSites />
+      <p class="works">Works with <a href="/blog/add-a-blog-to-nextjs">Next.js</a>, <a href="/blog/add-a-blog-to-astro">Astro</a>, <a href="/blog/add-a-blog-to-sveltekit">SvelteKit</a>, <a href="/blog/add-a-blog-to-nuxt">Nuxt</a>, <a href="/blog/add-a-blog-to-react-router">React Router</a>, and <a href="/blog/add-a-blog-to-php">PHP</a>, with a <a href={DOCS_URL + "/docs/api-reference"}>JSON API</a> for the rest.</p>
+    </header>
 
     <SocialProof />
-    <hr class="divider" />
 
-    <Audiences/>
+    <section class="wrap" aria-labelledby="change-title">
+      <h2 id="change-title">Stop being the person who uploads the posts</h2>
+      <div class="change">
+        <figure>
+          <h3>Today</h3>
+          <ul class="messages">
+            {requests.map((text) => <li>{text}</li>)}
+          </ul>
+          <figcaption>Example messages. You may have had a few like these.</figcaption>
+        </figure>
+        <figure>
+          <h3>With BlogStax</h3>
+          <img src="/images/home-posts.webp" width="1500" height="673" alt="A client’s list of articles in BlogStax: two published, one scheduled, and one draft" loading="lazy" decoding="async" />
+          <figcaption>The client’s own list: two posts live, one scheduled, one still being written.</figcaption>
+        </figure>
+      </div>
+      <ol class="steps">
+        {steps.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+      </ol>
+    </section>
 
-    <section id="components" class="reveal">
-      <div class="section-label">How it works</div>
-      <h2 class="section-title">Build the pages once.<br /><em>Hand over the editor.</em></h2>
-      <p class="section-sub">Add the blog pages to your client’s codebase and style them like everything else. Your client signs in to write, and never needs to touch the code or ask you to change a typo.</p>
-
-      <div class="pillars">
-        <div class="pillar">
-          <div class="pillar-header"><div class="pillar-tag">@blogstack/ui</div><div class="pillar-num">01</div></div>
-          <div class="pillar-body">
-            <h3>UI components</h3>
-            <p>Add a blog index and article pages, then adjust the fonts, spacing, and layout to match the rest of your website.</p>
-            <div class="pillar-features">
-              <div class="pillar-feature">Blog index and article pages</div>
-              <div class="pillar-feature">Search, tags and pagination</div>
-              <div class="pillar-feature">Loading, empty and retry states</div>
-              <div class="pillar-feature">Editable Tailwind source</div>
-              <div class="pillar-feature">Navigation in your own site</div>
-              <div class="pillar-feature">Install individual components</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pillar">
-          <div class="pillar-header"><div class="pillar-tag">@blogstack/sdk</div><div class="pillar-num">02</div></div>
-          <div class="pillar-body">
-            <h3>SDK and API</h3>
-            <p>Articles arrive as finished HTML, so search engines can read them. Use the JSON API from any language, or the typed JavaScript SDK.</p>
-            <div class="pillar-features">
-              <div class="pillar-feature">Server, static, or client rendering</div>
-              <div class="pillar-feature">Metadata and JSON-LD</div>
-              <div class="pillar-feature">Sitemap and RSS generation</div>
-              <div class="pillar-feature">Type-safe JavaScript SDK</div>
-              <div class="pillar-feature">Edge-runtime compatible</div>
-              <div class="pillar-feature">Public JSON API</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pillar">
-          <div class="pillar-header"><div class="pillar-tag">Publishing dashboard</div><div class="pillar-num">03</div></div>
-          <div class="pillar-body">
-            <h3>Dashboard</h3>
-            <p>Invite a client to their own blog and nothing else. They draft in private, preview the post, and publish it when they’re ready.</p>
-            <div class="pillar-features">
-              <div class="pillar-feature">Author roles and invitations</div>
-              <div class="pillar-feature">Permissions for each blog</div>
-              <div class="pillar-feature">Bring your own comments</div>
-              <div class="pillar-feature">Bring your own newsletter</div>
-              <div class="pillar-feature">Analytics and AI assistance</div>
-              <div class="pillar-feature">Manage multiple publications</div>
-            </div>
-          </div>
-        </div>
+    <section class="band" aria-labelledby="benefits-title">
+      <div class="wrap">
+        <h2 id="benefits-title">What you get out of it</h2>
+        <dl class="benefits">
+          {benefits.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+        </dl>
       </div>
     </section>
 
-    <hr class="divider" />
+    <section class="wrap how" aria-labelledby="features-title">
+      <div>
+        <h2 id="features-title">What makes it work</h2>
+        <dl class="features">
+          {features.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+        </dl>
+        <a class="m-link" href="/features">See every feature</a>
+      </div>
+      <figure>
+        <img src="/images/feature-editor.webp" width="1800" height="1200" alt="The BlogStax editor with a draft about Sunday opening hours, a picture, and a preview of how the post can look in search" loading="lazy" decoding="async" />
+        <figcaption>The editor your client uses, with an example post.</figcaption>
+      </figure>
+    </section>
 
-    <PublishingTools />
+    <section class="wrap" aria-labelledby="live-title">
+      <div class="lead">
+        <h2 id="live-title">Read one for yourself</h2>
+        <p>This blog runs on BlogStax, inside an ordinary website. Open a post, and look at how it reads on your phone.</p>
+      </div>
+      <div class="posts">
+        {posts.map(([slug, title]) => (
+          <a href={demo + "/" + slug}>
+            <img src={`/images/demo/${slug}.webp`} alt="" width="1200" height="630" loading="lazy" decoding="async" />
+            <span>{title}</span>
+          </a>
+        ))}
+      </div>
+      <a class="m-link" href={demo}>Open the whole blog</a>
+    </section>
 
-    <hr class="divider" />
-
-    <section class="reveal">
-      <div class="section-label">Blog layouts</div>
-      <h2 class="section-title">A layout for the way<br /><em>you write.</em></h2>
-      <p class="section-sub">Your blog pages live in your own codebase. Set the routes, typography, and layout just as you do for the rest of your site. Start with a grid, a featured story, or a clean list.</p>
-
-      <div class="component-preview-wrap">
-        <div class="component-preview">
-          <div class="component-toolbar">
-            <div class="component-toolbar-left">
-              <div class="toolbar-pill active">Grid layout</div>
-              <div class="toolbar-pill">Featured</div>
-              <div class="toolbar-pill">Minimal list</div>
-            </div>
-            <div class="component-preview-label">Layout preview · example content</div>
-          </div>
-          <div class="component-canvas">
-            <div class="blog-cards-grid">
-              <div class="blog-card-demo">
-                <ArticleGraphic kind="routes" />
-                <div class="blog-card-body">
-                  <div class="blog-card-tag">Engineering</div>
-                  <div class="blog-card-title">Publish a blog inside your own website</div>
-                  <div class="blog-card-meta"><span>Mar 12</span><div class="blog-card-meta-dot"></div><span>8 min read</span></div>
-                </div>
-              </div>
-              <div class="blog-card-demo">
-                <ArticleGraphic kind="release" />
-                <div class="blog-card-body">
-                  <div class="blog-card-tag">Product</div>
-                  <div class="blog-card-title">The story behind our latest release</div>
-                  <div class="blog-card-meta"><span>Mar 8</span><div class="blog-card-meta-dot"></div><span>4 min read</span></div>
-                </div>
-              </div>
-              <div class="blog-card-demo">
-                <ArticleGraphic kind="draft" />
-                <div class="blog-card-body">
-                  <div class="blog-card-tag">Tutorial</div>
-                  <div class="blog-card-title">Keep drafts private until they are ready</div>
-                  <div class="blog-card-meta"><span>Feb 28</span><div class="blog-card-meta-dot"></div><span>12 min read</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section class="wrap" aria-labelledby="compare-title">
+      <div class="lead">
+        <h2 id="compare-title">How it compares with the usual ways</h2>
+        <p>Choosing between products instead? We’ve written up <a href="/compare">six of them</a>, including where they’re stronger.</p>
+      </div>
+      <div class="table" role="region" aria-labelledby="compare-title" tabindex="0">
+        <table>
+          <thead><tr><td></td><th scope="col" class="us">BlogStax</th><th scope="col">WordPress beside the site</th><th scope="col">Posts as files in the code</th></tr></thead>
+          <tbody>
+            {compare.map(([topic, us, wordpress, files]) => (
+              <tr><th scope="row">{topic}</th><td class="us" data-name="BlogStax">{us}</td><td data-name="WordPress">{wordpress}</td><td data-name="Files in the code">{files}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <hr class="divider" />
-
-    <section id="sdk" class="reveal">
-      <div class="showcase-grid">
-        <div class="showcase-info">
-          <div class="section-label">Setup</div>
-          <h2 class="section-title showcase-title">Get your first post<br /><em>to /blog.</em></h2>
-          <p class="section-sub showcase-sub">One command finds your framework and adds the index, article pages, a sitemap, and RSS. It works with Next.js, Astro, SvelteKit, Nuxt, React Router, and PHP.</p>
-
-          <div class="showcase-step"><div class="step-num" aria-hidden="true">1</div><div class="step-content"><h4>Create a blog</h4><p>Choose a project slug and set the address your readers will visit.</p></div></div>
-          <div class="showcase-step"><div class="step-num" aria-hidden="true">2</div><div class="step-content"><h4>Run the command</h4><p>Copy it from your dashboard. It never replaces your files, and tells you if anything is left to do.</p></div></div>
-          <div class="showcase-step"><div class="step-num" aria-hidden="true">3</div><div class="step-content"><h4>Publish the first post</h4><p>Preview your draft in the editor, publish it, and open the article on your website.</p></div></div>
-          <a class="m-link" href={DOCS_URL+"/docs/quickstart"}>Follow the quickstart</a>
-        </div>
-
-        <div class="code-window showcase-window">
-          <div class="code-titlebar">
-            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
-            <span class="code-filename">What it adds to an Astro site</span>
-          </div>
-<pre><span class="t-comment">// The pages</span>
-src/pages/blog/index.astro
-src/pages/blog/[slug].astro
-src/pages/blog/sitemap.xml.js
-src/pages/blog/feed.xml.js
-
-<span class="t-comment">// Your header, footer and styles</span>
-src/layouts/BlogLayout.astro
-src/styles/blog.css
-
-<span class="t-comment">// Your blog's slug and address</span>
-src/lib/blog.js</pre>
-        </div>
+    <section id="pricing" class="wrap" aria-labelledby="pricing-title">
+      <div class="lead">
+        <h2 id="pricing-title">One site or all your clients</h2>
+        <p>Everything is free until paid plans open. We’ll email you at least {BETA_LIMITS.noticeDays} days before, and nothing is charged automatically.</p>
       </div>
-    </section>
-
-    <hr class="divider" />
-
-    <GrowthTools/>
-    <div class="m-rule"></div>
-    <AiAssistance/>
-    <div class="m-rule"></div>
-    <AiTools/>
-    <div class="m-rule"></div>
-    <SetupAssistant/>
-    <div class="m-rule"></div>
-    <PublishingOwnership/>
-    <div class="m-rule"></div>
-    <Hosting/>
-    <div class="m-rule"></div>
-
-    <section id="pricing" class="reveal">
-      <div class="pricing-intro">
-        <div class="section-label pricing-label">Free for now</div>
-        <h2 class="section-title">One site or <em>all your clients.</em></h2>
-        <p class="section-sub pricing-sub">Everything is free until paid plans open. These are the prices you’ll choose from then. We’ll email you at least {BETA_LIMITS.noticeDays} days before, and nothing is charged automatically.</p>
-      </div>
-
       <PricingPlans/>
     </section>
 
-    <hr class="divider" />
-
     <BuyerQuestions/>
-    <div class="m-rule"></div>
 
-    <div class="cta-section reveal">
-      <h2>Put a blog on your<br /><em>next client site.</em></h2>
-      <p>Start free, without a card. Or read the quickstart first and see how the pages fit into your project.</p>
-      <div class="cta-actions-row">
-        <a href={ACCESS_URL} class="btn btn-primary cta-btn">{ACCESS_LABEL}</a>
-        <a href={DOCS_URL+"/docs/quickstart"} class="btn btn-ghost cta-btn">Read the quickstart</a>
-      </div>
-    </div>
+    <section class="wrap end" aria-labelledby="end-title">
+      <h2 id="end-title">Add a blog to one client’s site</h2>
+      <p>Pick the client who keeps asking. You can have it on their site today.</p>
+      <a href={ACCESS_URL} class="m-button big">{ACCESS_LABEL}</a>
+      <p class="small">No card needed.</p>
+    </section>
   </main>
-
   <Footer/>
-
-  <style is:global>
-    .landing-nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
-      height: 56px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(9, 9, 11, 0.85);
-      backdrop-filter: blur(12px);
-    }
-
-    .nav-logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--sans);
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      background: var(--accent);
-      border-radius: 50%;
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-      list-style: none;
-    }
-
-    .nav-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 13px;
-      transition: color 0.15s;
-    }
-
-    .nav-links a:hover,
-    .footer-links a:hover {
-      color: var(--text);
-    }
-
-    .nav-cta {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 7px 16px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-family: var(--sans);
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
-      text-decoration: none;
-      border: none;
-      white-space: nowrap;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-    }
-
-    .btn-ghost:hover {
-      color: var(--text);
-      border-color: var(--border-light);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #000;
-      font-weight: 600;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-dim);
-      transform: translateY(-1px);
-    }
-
-    .hero {
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 80px 40px 64px;
-      position: relative;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .hero-grid {
-      position: absolute;
-      inset: 0;
-      background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
-      background-size: 60px 60px;
-      opacity: 0.3;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 20%, transparent 100%);
-    }
-
-    .hero-glow {
-      position: absolute;
-      width: 600px;
-      height: 400px;
-      background: radial-gradient(ellipse, rgba(232, 255, 71, 0.07) 0%, transparent 70%);
-      top: 20%;
-      left: 50%;
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 12px 4px 6px;
-      border: 1px solid rgba(232, 255, 71, 0.3);
-      border-radius: 100px;
-      background: var(--accent-subtle);
-      font-family: var(--sans);
-      font-size: 13px;
-      color: var(--accent);
-      margin-bottom: 32px;
-      animation: fadeUp 0.6s ease both;
-    }
-
-    .hero-badge-dot {
-      width: 5px;
-      height: 5px;
-      background: var(--accent);
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .hero h1 {
-      font-family: var(--sans);
-      font-size: clamp(42px, 6.4vw, 78px);
-      font-weight: 600;
-      line-height: 1;
-      letter-spacing: -0.035em;
-      max-width: 900px;
-      animation: fadeUp 0.6s 0.1s ease both;
-      position: relative;
-    }
-
-    .hero h1 em,
-    .section-title em,
-    .cta-section h2 em {
-      font-style: normal;
-      color: var(--accent);
-    }
-
-    .hero-sub {
-      font-size: 17px;
-      color: var(--text-muted);
-      max-width: 520px;
-      margin: 24px auto 14px;
-      line-height: 1.7;
-      animation: fadeUp 0.6s 0.2s ease both;
-    }
-
-    .hero-framework {
-      margin: 0 auto 32px;
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.9;
-      text-wrap: balance;
-    }
-
-    .hero-framework a {
-      color: var(--text);
-      text-decoration: underline;
-      text-decoration-color: var(--border-light);
-      text-underline-offset: 4px;
-    }
-
-    .hero-framework a:hover {
-      text-decoration-color: var(--accent);
-    }
-
-    .btn-demo {
-      border: 1px solid var(--border-light);
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .btn-demo span {
-      margin-inline-start: 4px;
-      color: var(--accent);
-    }
-
-    .btn-demo:hover {
-      border-color: var(--accent);
-    }
-
-    .hero-actions,
-    .cta-actions-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .hero-actions {
-      position: relative;
-      animation: fadeUp 0.6s 0.3s ease both;
-    }
-
-    .hero-actions .btn,
-    .cta-btn {
-      padding: 10px 22px;
-      font-size: 14px;
-    }
-
-    .hero-code-preview {
-      margin-top: 56px;
-      width: 100%;
-      max-width: 860px;
-      position: relative;
-    }
-
-    .code-window,
-    .component-preview {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      text-align: left;
-      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
-    }
-
-    .code-titlebar,
-    .component-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .code-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .code-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .code-dot:nth-child(1) { background: #ff5f56; }
-    .code-dot:nth-child(2) { background: #ffbd2e; }
-    .code-dot:nth-child(3) { background: #27c93f; }
-
-    .code-filename,
-    .component-preview-label,
-    .toolbar-pill,
-    .pricing-plan,
-    .footer-copy,
-    code {
-      font-family: var(--sans);
-    }
-
-    .code-filename,
-    .component-preview-label {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .code-tabs {
-      display: flex;
-      gap: 0;
-      margin-left: auto;
-    }
-
-    .code-tab,
-    .toolbar-pill {
-      font-size: 11px;
-      padding: 4px 12px;
-      border-radius: 4px;
-      color: var(--text-muted);
-      transition: all 0.15s;
-      border: 1px solid transparent;
-      background: transparent;
-    }
-
-    .code-tab {
-      cursor: pointer;
-    }
-
-    .code-tab.active,
-    .toolbar-pill.active,
-    .toolbar-pill:hover {
-      color: var(--accent);
-      background: var(--accent-subtle);
-      border-color: rgba(232, 255, 71, 0.2);
-    }
-
-    pre {
-      padding: 24px;
-      font-family: var(--code);
-      font-size: 13px;
-      line-height: 1.8;
-      overflow-x: auto;
-      color: #a1a1aa;
-      margin: 0;
-    }
-
-    .t-keyword { color: #c084fc; }
-    .t-fn { color: #60a5fa; }
-    .t-str { color: #86efac; }
-    .t-comment { color: #3f3f46; }
-    .t-type { color: #fbbf24; }
-    .t-var { color: var(--text); }
-    .t-accent { color: var(--accent); }
-    .t-prop { color: #f9a8d4; }
-
-    section {
-      padding: 100px 40px;
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-
-    .section-label {
-      font-family: var(--sans);
-      font-size: 13px;
-      color: var(--accent);
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-family: var(--sans);
-      font-size: clamp(32px, 4.4vw, 50px);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: -0.035em;
-      margin-bottom: 20px;
-    }
-
-    .section-sub,
-    .step-content p,
-    .cta-section p {
-      color: var(--text-muted);
-      font-size: 16px;
-      line-height: 1.7;
-    }
-
-    .section-sub {
-      max-width: 480px;
-    }
-
-    .divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 0 40px;
-    }
-
-    .pillars,
-    .showcase-grid,
-    .pricing-grid {
-      display: grid;
-      gap: 24px;
-      margin-top: 64px;
-    }
-
-    .pillars,
-    .pricing-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .showcase-grid {
-      grid-template-columns: 1fr 1fr;
-      align-items: start;
-    }
-
-    .pillar,
-    .pricing-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--surface);
-      transition: border-color 0.2s, transform 0.2s;
-    }
-
-    .pillar:hover {
-      border-color: var(--border-light);
-      transform: translateY(-2px);
-    }
-
-    .pillar-header,
-    .pillar-body,
-    .pricing-card {
-      padding: 24px;
-    }
-
-    .pillar-header {
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      padding-bottom: 20px;
-    }
-
-    .pillar-tag,
-    .step-num,
-    .pricing-featured-badge {
-      font-family: var(--code);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .pillar-tag,
-    .step-num {
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: var(--accent-subtle);
-      color: var(--accent);
-      border: 1px solid rgba(232, 255, 71, 0.2);
-    }
-
-    .pillar-num {
-      font-family: var(--sans);
-      font-size: 13px;
-      color: var(--text-dim);
-    }
-
-    .pillar-body h3 {
-      font-family: var(--sans);
-      font-size: 19px;
-      font-weight: 600;
-      margin-bottom: 12px;
-      line-height: 1.2;
-    }
-
-    .pillar-body p,
-    .pricing-features li {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.65;
-    }
-
-    .pillar-features {
-      margin-top: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .pillar-feature {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--text-muted);
-      font-family: var(--sans);
-    }
-
-    .pillar-feature::before {
-      content: "→";
-      color: var(--accent);
-      font-size: 11px;
-    }
-
-    .component-preview-wrap {
-      margin-top: 48px;
-    }
-
-    .component-toolbar {
-      justify-content: space-between;
-    }
-
-    .component-toolbar-left {
-      display: flex;
-      gap: 6px;
-    }
-
-    .component-canvas {
-      padding: 32px;
-      background: #0d0d0f;
-    }
-
-    .blog-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-
-    .blog-card-demo {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      transition: all 0.2s;
-      cursor: pointer;
-    }
-
-    .blog-card-demo:hover {
-      border-color: var(--border-light);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    }
-
-    .blog-card-body {
-      padding: 16px;
-    }
-
-    .blog-card-tag {
-      font-family: var(--sans);
-      font-size: 12px;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .blog-card-title {
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.4;
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
-    }
-
-    .blog-card-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--text-muted);
-      font-family: var(--sans);
-    }
-
-    .blog-card-meta-dot {
-      width: 3px;
-      height: 3px;
-      background: var(--border-light);
-      border-radius: 50%;
-    }
-
-    .showcase-info {
-      padding-top: 24px;
-    }
-
-    .showcase-title {
-      font-size: clamp(32px, 4vw, 48px);
-    }
-
-    .showcase-sub {
-      margin-bottom: 40px;
-    }
-
-    .showcase-step {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 32px;
-      padding-bottom: 32px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .showcase-step:last-child {
-      border-bottom: none;
-      margin-bottom: 0;
-    }
-
-    .step-num {
-      width: 28px;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-      border-radius: 6px;
-      font-size: 11px;
-    }
-
-    .step-content h4 {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      letter-spacing: -0.01em;
-    }
-
-    .showcase-window {
-      height: fit-content;
-      margin-top: 8px;
-    }
-
-    .pricing-intro {
-      text-align: center;
-      margin-bottom: 44px;
-    }
-
-    .pricing-label {
-      justify-content: center;
-      display: flex;
-    }
-
-    .pricing-sub {
-      margin: 0 auto;
-    }
-
-    .pricing-card {
-      padding: 32px;
-      position: relative;
-      transition: border-color 0.2s;
-    }
-
-    .pricing-card.featured {
-      border-color: var(--accent);
-      background: linear-gradient(180deg, rgba(232, 255, 71, 0.04) 0%, var(--surface) 100%);
-    }
-
-    .pricing-featured-badge {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--accent);
-      color: #000;
-      padding: 3px 10px;
-      border-radius: 100px;
-      font-weight: 600;
-    }
-
-    .pricing-plan {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    .pricing-price {
-      font-family: var(--sans);
-      font-size: 48px;
-      line-height: 1;
-      margin-bottom: 4px; font-weight: 600;
-    }
-
-    .pricing-price sup {
-      font-family: var(--sans);
-      font-size: 20px;
-      vertical-align: top;
-      margin-top: 8px;
-      display: inline-block;
-      color: var(--text-muted);
-    }
-
-    .pricing-period {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 28px;
-    }
-
-    .pricing-features {
-      list-style: none;
-      margin-bottom: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .pricing-features li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .check {
-      color: var(--accent);
-      font-size: 12px;
-      flex-shrink: 0;
-    }
-
-    .check-disabled {
-      color: var(--border-light);
-    }
-
-    .muted-disabled {
-      opacity: 0.4;
-    }
-
-    .pricing-btn-ghost,
-    .pricing-btn-primary,
-    .btn-outline-accent {
-      width: 100%;
-      padding: 10px;
-    }
-
-    .btn-outline-accent {
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-    }
-
-    .btn-outline-accent:hover {
-      background: var(--accent-subtle);
-    }
-
-    .cta-section {
-      padding: 100px 40px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .cta-section::before {
-      content: "";
-      position: absolute;
-      width: 800px;
-      height: 400px;
-      background: radial-gradient(ellipse, rgba(232, 255, 71, 0.05) 0%, transparent 70%);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-
-    .cta-section h2 {
-      font-family: var(--sans);
-      font-size: clamp(34px, 5vw, 58px);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: -0.035em;
-      margin-bottom: 24px;
-      position: relative;
-    }
-
-    .cta-section p {
-      max-width: 440px;
-      margin: 0 auto 40px;
-    }
-
-    .landing-footer {
-      border-top: 1px solid var(--border);
-      padding: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .footer-logo {
-      font-family: var(--sans);
-      font-size: 13px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .footer-logo-dot {
-      width: 6px;
-      height: 6px;
-      background: var(--accent);
-      border-radius: 50%;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 24px;
-      list-style: none;
-    }
-
-    .footer-links a {
-      font-size: 13px;
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.15s;
-    }
-
-    .footer-copy {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    code {
-      font-size: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: var(--accent);
-    }
-
-    .stats-bar {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 48px;
-      padding: 24px 40px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      flex-wrap: wrap;
-    }
-
-    .stat {
-      text-align: center;
-    }
-
-    .stat-num {
-      font-family: var(--sans);
-      font-size: 28px;
-      line-height: 1;
-      margin-bottom: 4px; font-weight: 600;
-    }
-
-    .stat-label {
-      font-family: var(--sans);
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .reveal.will-reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: none;
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    .code-tab:focus-visible,
-    .btn:focus-visible,
-    .nav-links a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.8); }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 980px) {
-      .pillars,
-      .pricing-grid,
-      .showcase-grid,
-      .blog-cards-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .landing-nav {
-        padding: 0 20px;
-      }
-
-      section,
-      .hero,
-      .cta-section,
-      .landing-footer,
-      .stats-bar {
-        padding-left: 20px;
-        padding-right: 20px;
-      }
-
-      .divider {
-        margin: 0 20px;
-      }
-    }
-
-    @media (max-width: 760px) {
-      .landing-nav {
-        flex-wrap: wrap;
-        height: auto;
-        padding-top: 12px;
-        padding-bottom: 12px;
-        gap: 12px;
-      }
-
-      .nav-links {
-        order: 3;
-        width: 100%;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-
-      .nav-cta {
-        margin-left: auto;
-      }
-
-      .hero {
-        padding-top: 56px;
-      }
-
-      .hero h1 {
-        font-size: clamp(42px, 14vw, 72px);
-      }
-    }
-
-    @media (max-width: 520px) {
-      .hero-code-preview {
-        margin-top: 40px;
-      }
-
-      .stats-bar {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px 16px;
-      }
-
-      .stat:last-child {
-        grid-column: 1 / -1;
-      }
-
-      .nav-cta,
-      .hero-actions,
-      .cta-actions-row,
-      .footer-links {
-        width: 100%;
-      }
-
-      .nav-cta,
-      .hero-actions,
-      .cta-actions-row {
-        flex-direction: column;
-      }
-
-      .nav-cta .btn,
-      .hero-actions .btn,
-      .cta-actions-row .btn {
-        width: 100%;
-      }
-
-      .code-titlebar,
-      .component-toolbar {
-        flex-wrap: wrap;
-      }
-
-      .code-tabs {
-        width: 100%;
-        margin-left: 0;
-      }
-
-      .code-tab {
-        flex: 1;
-      }
-
-      .pricing-card {
-        padding: 24px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .hero-badge, .hero h1, .hero-sub, .hero-actions { animation: none; }
-      .reveal.will-reveal { opacity: 1; transform: none; transition: none; }
-    }
-  </style>
-
-  <script is:inline>
-    const tabButtons = Array.from(document.querySelectorAll(".code-tab"));
-    const tabPanels = Array.from(document.querySelectorAll(".tab-content"));
-
-    tabButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const target = button.getAttribute("data-tab-target");
-        tabButtons.forEach((tab) => {
-          tab.classList.remove("active");
-          tab.setAttribute("aria-pressed", "false");
-        });
-        tabPanels.forEach((panel) => panel.classList.remove("active"));
-        button.classList.add("active");
-        button.setAttribute("aria-pressed", "true");
-        document.getElementById(`tab-${target}`)?.classList.add("active");
-      });
-    });
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll(".reveal").forEach((element) => { element.classList.add("will-reveal"); observer.observe(element); });
-  </script>
 </Layout>
+
+<style is:global>
+  .home .wrap { max-width: 1240px; margin: auto; padding: 84px 32px; }
+  .home section[id] { scroll-margin-top: 70px; }
+  .home h2 { font-size: clamp(1.9rem, 3.3vw, 2.9rem); line-height: 1.1; letter-spacing: -.035em; font-weight: 600; max-width: 22ch; text-wrap: balance; }
+  .home .proof h2 { font-size: 1.25rem; line-height: 1.35; letter-spacing: -.02em; max-width: none; }
+  .home h3, .home dt { font-weight: 600; letter-spacing: -.01em; line-height: 1.4; }
+  .home figure { margin: 0; min-width: 0; }
+  .home figcaption, .home .small { font-size: .88rem; line-height: 1.6; color: var(--text-muted); }
+  .home .lead { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px 64px; align-items: end; margin-bottom: 44px; }
+  .home .lead p { color: var(--text-muted); font-size: 1.04rem; line-height: 1.7; max-width: 52ch; text-wrap: pretty; }
+  .home .lead a, .home .works a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-light); text-underline-offset: 5px; }
+  .home .lead a:hover, .home .works a:hover { text-decoration-color: var(--accent); }
+  .home .btn { min-height: 46px; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+  @media (max-width: 900px) {
+    .home .wrap { padding: 60px 20px; }
+    .home .lead { grid-template-columns: 1fr; margin-bottom: 32px; }
+  }
+</style>
+<style>
+  .hero.wrap { padding-top: 72px; padding-bottom: 44px; }
+  h1 { font-size: clamp(2.5rem, 6.3vw, 5.4rem); line-height: 1.01; letter-spacing: -.05em; font-weight: 600; text-wrap: balance; }
+  h1 span { display: block; }
+  .pitch { display: grid; grid-template-columns: minmax(0, 54ch) auto; justify-content: space-between; align-items: center; gap: 12px 48px; margin-top: 28px; }
+  .pitch > p:first-child { font-size: 1.16rem; line-height: 1.65; color: var(--text-muted); text-wrap: pretty; }
+  .pitch strong { color: var(--text); font-weight: 600; }
+  .pitch .m-actions { margin: 0; }
+  .pitch .small { grid-column: 2; }
+  .works { margin-top: 34px; color: var(--text-muted); font-size: .98rem; line-height: 1.9; }
+
+  .change { display: grid; grid-template-columns: 5fr 8fr; gap: 28px 64px; margin-top: 48px; align-items: start; }
+  .change h3 { margin-bottom: 20px; font-size: 1.15rem; }
+  .change figcaption { margin-top: 18px; }
+  .change img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .messages { list-style: none; display: grid; gap: 10px; justify-items: start; }
+  .messages li { max-width: 30ch; padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: #2b2b30; font-size: .98rem; line-height: 1.5; }
+  .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 44px; margin-top: 64px; }
+  .steps li { counter-increment: step; padding-top: 20px; border-top: 2px solid var(--accent); }
+  .steps h3 { font-size: 1.15rem; }
+  .steps h3::before { content: counter(step) ". "; }
+  .steps p { margin-top: 8px; color: var(--text-muted); line-height: 1.65; text-wrap: pretty; }
+
+  .band { background: var(--accent); color: #12140a; position: relative; z-index: 1; }
+  .benefits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 72px; margin-top: 44px; }
+  .benefits dt { font-size: clamp(1.4rem, 2.1vw, 1.8rem); letter-spacing: -.03em; line-height: 1.2; }
+  .benefits dd { margin-top: 10px; max-width: 48ch; color: #2c310e; font-size: 1.04rem; line-height: 1.65; text-wrap: pretty; }
+
+  .how { display: grid; grid-template-columns: 6fr 7fr; gap: 64px; align-items: center; }
+  .how img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .how figcaption { margin-top: 14px; }
+  .features { margin: 30px 0 28px; }
+  .features div { display: grid; grid-template-columns: 11rem 1fr; gap: 4px 20px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .features dd { color: var(--text-muted); line-height: 1.6; }
+
+  .posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 32px; }
+  .posts img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .posts span { display: block; margin-top: 14px; font-size: 1.1rem; font-weight: 600; line-height: 1.35; letter-spacing: -.015em; }
+  .posts a:hover span { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent); }
+
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; line-height: 1.5; }
+  th, td { padding: 16px 22px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr > :first-child { padding-left: 0; }
+  thead th { font-size: 1.04rem; font-weight: 600; }
+  tbody th { width: 21%; font-weight: 500; color: var(--text-muted); }
+  td { width: 24%; color: var(--text-muted); }
+  .us { background: #1b1d10; color: var(--text); font-weight: 500; }
+  thead .us { color: var(--accent); border-radius: 10px 10px 0 0; }
+  tbody tr:last-child .us { border-radius: 0 0 10px 10px; }
+  tbody tr:last-child > * { border-bottom: 0; }
+
+  .end { text-align: center; }
+  .end.wrap { padding-top: 72px; padding-bottom: 104px; }
+  .end h2 { margin: auto; font-size: clamp(2.2rem, 4.6vw, 3.8rem); }
+  .end p { margin: 18px 0 30px; color: var(--text-muted); font-size: 1.08rem; }
+  .end .small { margin: 16px 0 0; font-size: .9rem; }
+  .big { padding: 17px 44px; font-size: 1.08rem; }
+
+  @media (max-width: 900px) {
+    .pitch { grid-template-columns: 1fr; gap: 22px; }
+    .pitch .small { grid-column: 1; margin-top: -8px; }
+    .change, .how { grid-template-columns: 1fr; gap: 40px; }
+    .steps { grid-template-columns: 1fr; margin-top: 48px; }
+    .benefits { grid-template-columns: 1fr; gap: 30px; margin-top: 32px; }
+  }
+  @media (max-width: 700px) {
+    .hero.wrap { padding-top: 48px; }
+    .posts { grid-template-columns: 1fr; gap: 30px; }
+    .features div { grid-template-columns: 1fr; }
+    .how img { aspect-ratio: 1; object-fit: cover; object-position: left top; }
+    /* Each row becomes a small block with three named answers. */
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, tbody th, td { display: block; width: auto; }
+    tbody tr { padding: 20px 0; border-bottom: 1px solid var(--border); }
+    tbody th { padding: 0 0 10px; border: 0; color: var(--text); font-weight: 600; }
+    td { display: grid; grid-template-columns: 8.2rem 1fr; gap: 12px; padding: 9px 12px; border: 0; }
+    td::before { content: attr(data-name); font-size: .9rem; }
+    .us { border-radius: 7px !important; }
+    .us::before { color: var(--accent); }
+    .big { width: 100%; }
+  }
+</style>
