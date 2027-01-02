@@ -1,0 +1,47 @@
+---
+title: Right-to-left languages
+description: Show a blog in Arabic, Hebrew, Persian, Urdu and other right-to-left languages.
+---
+
+Set `locale` on the React blog components:
+
+```tsx
+<BlogIndex projectSlug="my-project" title="المدونة" locale="ar" />
+<BlogPost projectSlug="my-project" slug={slug} locale="ar" />
+```
+
+This sets the `lang` and `dir` attributes, mirrors the layout, and writes dates in that language. Code blocks stay left-to-right.
+
+## Built-in text
+
+Buttons, search and messages are translated for Arabic (`ar`) and Hebrew (`he`). In other languages they stay in English until you pass `labels`. You can also use `labels` to change a single phrase:
+
+```tsx
+<BlogIndex projectSlug="my-project" locale="fa" labels={{ search: "جستجو", more: "مطالب بیشتر" }} />
+```
+
+Labels are plain strings, so you can pass them from a server component. Keep `{query}` in `resultsFor` and `{count}` in `minutesToRead`.
+
+## The rest of your page
+
+If the whole page is right-to-left, set the direction on `<html>` too. Menus, selects, tabs and sliders also need a provider, so that arrow keys and placement follow the text:
+
+```tsx
+import { DirectionProvider } from "@blogstack/ui/components/direction";
+
+<html lang="ar" dir="rtl">
+  <body>
+    <DirectionProvider dir="rtl">{children}</DirectionProvider>
+  </body>
+</html>
+```
+
+`Sheet` opens from the end of the line by default. Use `side="start"` or `side="end"` to follow the text, and `left` or `right` to fix it in place.
+
+## Details
+
+- Use `dir` to override the direction that comes from `locale`.
+- Dates use Latin digits by default. For Arabic-Indic digits, use `locale="ar-u-nu-arab"`.
+- Choose a font with Arabic or Hebrew letters in your own theme. Without one, the browser picks a fallback.
+- Blogs added to Astro, SvelteKit, Nuxt, React Router or PHP mirror their lists and quotes when your page sets `dir="rtl"`. Their text is in your own files, so translate it there.
+- A blog has one language. [Posts in several languages](/docs/webhooks) aren't included yet.

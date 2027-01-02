@@ -33,11 +33,11 @@ for (const file of names) {
     description: descriptions[/** @type {keyof typeof descriptions} */ (name)] ?? `Editable BlogStack ${name} component for React and Tailwind CSS.`,
     dependencies,
     registryDependencies: [...local, ...libraries.map(lib => `${base}/${lib === "cn" ? "utils" : lib}.json`)],
-    files: [{ path: `ui/${file}`, type: "registry:ui", content: content.replaceAll('../lib/cn.js', '@/lib/utils').replaceAll('../lib/blog-types.js', '@/lib/blog-types').replaceAll('../lib/blog-client.js', '@/lib/blog-client').replace(/from "\.\/([^"/]+)\.js"/g, 'from "@/components/ui/$1"') }],
+    files: [{ path: `ui/${file}`, type: "registry:ui", content: content.replaceAll('../lib/cn.js', '@/lib/utils').replaceAll('../lib/blog-types.js', '@/lib/blog-types').replaceAll('../lib/blog-client.js', '@/lib/blog-client').replaceAll('../lib/blog-locale.js', '@/lib/blog-locale').replace(/from "\.\/([^"/]+)\.js"/g, 'from "@/components/ui/$1"') }],
   });
 }
 
-for (const lib of ["cn", "blog-types", "blog-client"]) {
+for (const lib of ["cn", "blog-types", "blog-client", "blog-locale"]) {
   const name = lib === "cn" ? "utils" : lib;
   items.push({ $schema: "https://ui.shadcn.com/schema/registry-item.json", name, type: "registry:lib",
     dependencies: lib === "cn" ? [`clsx@${pkg.dependencies.clsx}`, `tailwind-merge@${pkg.dependencies["tailwind-merge"]}`] : [],

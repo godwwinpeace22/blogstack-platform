@@ -33,7 +33,7 @@ function CardTitle({
   return (
     <div
       className={cn(
-        "text-2xl font-semibold leading-none tracking-tight",
+        "text-2xl font-semibold leading-none tracking-tight rtl:tracking-normal",
         className,
       )}
       {...props}

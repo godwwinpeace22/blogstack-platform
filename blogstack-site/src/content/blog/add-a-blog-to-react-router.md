@@ -230,7 +230,7 @@ Create `app/blog.css`:
 }
 .blog ul,
 .blog ol {
-  padding-left: 1.5rem;
+  padding-inline-start: 1.5rem;
   list-style: disc;
 }
 .blog ol {
@@ -254,8 +254,8 @@ Create `app/blog.css`:
   border-radius: 0.5rem;
 }
 .blog blockquote {
-  padding-left: 1rem;
-  border-left: 3px solid;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid;
 }
 ```
 

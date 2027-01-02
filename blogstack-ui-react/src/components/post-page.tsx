@@ -2,12 +2,16 @@ import * as React from "react";
 import { cn } from "../lib/cn.js";
 import { formatPostDate, safeHref, type BlogPost } from "../lib/blog-types.js";
 
-export interface PostPageProps extends React.ComponentPropsWithoutRef<"article"> {
+export interface PostPageProps
+  extends React.ComponentPropsWithoutRef<"article"> {
   post: BlogPost;
+  /** Language for the date. */
+  locale?: string;
 }
 /** Pass sanitized rendered content as children. This component never injects raw HTML. */
 export function PostPage({
   post,
+  locale,
   className,
   children,
   ...props
@@ -18,7 +22,7 @@ export function PostPage({
       {...props}
     >
       <header className="space-y-4">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="text-4xl font-bold tracking-tight rtl:tracking-normal sm:text-5xl">
           {post.title}
         </h1>
         {post.excerpt ? (
@@ -28,7 +32,7 @@ export function PostPage({
           {post.author?.name ? <span>{post.author.name}</span> : null}
           {post.publishedAt !== null ? (
             <time dateTime={new Date(post.publishedAt * 1000).toISOString()}>
-              {formatPostDate(post.publishedAt)}
+              {formatPostDate(post.publishedAt, locale)}
             </time>
           ) : null}
         </div>

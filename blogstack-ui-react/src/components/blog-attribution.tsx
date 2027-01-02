@@ -12,16 +12,28 @@ export function BlogAttribution({ show = true }: { show?: boolean }) {
     </p>
   ) : null;
 }
-export function CommentsSlot({ children }: { children?: React.ReactNode }) {
+export function CommentsSlot({
+  children,
+  label = "Comments",
+}: {
+  children?: React.ReactNode;
+  label?: string;
+}) {
   return children ? (
-    <section aria-label="Comments" className="mx-auto mt-12 max-w-3xl">
+    <section aria-label={label} className="mx-auto mt-12 max-w-3xl">
       {children}
     </section>
   ) : null;
 }
-export function NewsletterSlot({ children }: { children?: React.ReactNode }) {
+export function NewsletterSlot({
+  children,
+  label = "Newsletter",
+}: {
+  children?: React.ReactNode;
+  label?: string;
+}) {
   return children ? (
-    <section aria-label="Newsletter" className="mx-auto mt-12 max-w-3xl">
+    <section aria-label={label} className="mx-auto mt-12 max-w-3xl">
       {children}
     </section>
   ) : null;

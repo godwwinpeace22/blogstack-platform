@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../lib/cn.js";
+import { labelsFor, type BlogLabels } from "../lib/blog-locale.js";
 import { formatPostDate, safeHref, type BlogPost } from "../lib/blog-types.js";
 
 export interface BlogCardProps
@@ -11,6 +12,9 @@ export interface BlogCardProps
   showTags?: boolean;
   showExcerpt?: boolean;
   showReadTime?: boolean;
+  /** Language for the date and built-in text. */
+  locale?: string;
+  labels?: Partial<BlogLabels>;
 }
 export function BlogCard({
   post,
@@ -20,9 +24,12 @@ export function BlogCard({
   showTags = true,
   showExcerpt = true,
   showReadTime = true,
+  locale,
+  labels,
   className,
   ...props
 }: BlogCardProps) {
+  const text = labelsFor(locale, labels);
   const minimal = variant === "minimal";
   const image = post.coverImage && !minimal && variant !== "compact";
   return (
@@ -49,7 +56,7 @@ export function BlogCard({
       ) : null}
       <div className={cn("space-y-3 p-5", minimal && "px-0")}>
         {showTags && !minimal && post.tags?.length ? (
-          <ul aria-label="Tags" className="flex flex-wrap gap-2">
+          <ul aria-label={text.tags} className="flex flex-wrap gap-2">
             {post.tags.map((tag) => (
               <li
                 key={tag.id}
@@ -62,7 +69,7 @@ export function BlogCard({
         ) : null}
         <h2
           className={cn(
-            "text-xl font-semibold tracking-tight",
+            "text-xl font-semibold tracking-tight rtl:tracking-normal",
             variant === "featured" && "text-3xl",
           )}
         >
@@ -84,11 +91,16 @@ export function BlogCard({
           ) : null}
           {post.publishedAt !== null ? (
             <time dateTime={new Date(post.publishedAt * 1000).toISOString()}>
-              {formatPostDate(post.publishedAt)}
+              {formatPostDate(post.publishedAt, locale)}
             </time>
           ) : null}
           {showReadTime && !minimal && post.readingMinutes ? (
-            <span>{post.readingMinutes} min read</span>
+            <span>
+              {text.minutesToRead.replace(
+                "{count}",
+                String(post.readingMinutes),
+              )}
+            </span>
           ) : null}
         </div>
       </div>

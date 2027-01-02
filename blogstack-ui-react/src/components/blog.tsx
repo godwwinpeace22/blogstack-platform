@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn.js";
+import { labelsFor, localeAttributes } from "../lib/blog-locale.js";
 import { BlogIndex, type BlogIndexProps } from "./blog-index.js";
 import { BlogPost } from "./blog-post.js";
 
@@ -30,6 +31,11 @@ export function Blog({
     ready: boolean;
     slug: string | null;
   }>({ ready: false, slug: null });
+  const localeProps = {
+    ...(props.locale ? { locale: props.locale } : {}),
+    ...(props.dir ? { dir: props.dir } : {}),
+    ...(props.labels ? { labels: props.labels } : {}),
+  };
   const [pathname, setPathname] = React.useState("");
   const scope = `${props.apiUrl ?? "https://app.blogstax.dev"}/${props.projectSlug}`;
   React.useEffect(() => {
@@ -67,6 +73,7 @@ export function Blog({
   return (
     <div
       className={cn("min-h-[60dvh] bg-background text-foreground", className)}
+      {...localeAttributes(localeProps)}
     >
       {header}
       {!route.ready ? (
@@ -74,7 +81,7 @@ export function Blog({
           role="status"
           className="px-4 py-20 text-center text-muted-foreground"
         >
-          Loading blog…
+          {labelsFor(props.locale, props.labels).loadingBlog}
         </p>
       ) : route.slug ? (
         <BlogPost
@@ -84,6 +91,7 @@ export function Blog({
           commentsSlot={commentsSlot}
           newsletterSlot={newsletterSlot}
           analytics={analytics}
+          {...localeProps}
           {...(props.showAttribution !== undefined
             ? { showAttribution: props.showAttribution }
             : {})}
